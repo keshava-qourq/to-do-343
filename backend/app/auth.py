@@ -39,6 +39,10 @@ _bearer = HTTPBearer(auto_error=False)
 _KEY_COLUMN = User.__mapper__.primary_key[0]
 _KEY = User.__mapper__.get_property_by_column(_KEY_COLUMN).key
 
+# Tokens ended by a logout. Kept in memory: they also stop working on restart only if the
+# signing key changes, so a multi-process deployment needs a shared store instead.
+REVOKED_TOKENS: set[str] = set()
+
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
@@ -114,7 +118,7 @@ def current_user(
     session: Annotated[Session, Depends(get_db)],
 ) -> User:
     """The signed-in user. Add `Depends(current_user)` to any route that needs one."""
-    if credentials is None:
+    if credentials is None or credentials.credentials in REVOKED_TOKENS:
         raise _refused()
     try:
         claims = jwt.decode(credentials.credentials, _SECRET, algorithms=[_ALGORITHM])

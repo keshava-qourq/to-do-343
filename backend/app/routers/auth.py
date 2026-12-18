@@ -5,11 +5,22 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
-from app.auth import _KEY, USER_ROLE, ensure_user, find_user, issue_token
+from app.auth import (
+    _KEY,
+    REVOKED_TOKENS,
+    USER_ROLE,
+    _bearer,
+    current_user,
+    ensure_user,
+    find_user,
+    issue_token,
+)
 from app.database import get_db
 from app.errors import EMAIL_ALREADY_REGISTERED, INVALID_CREDENTIALS, NOT_AUTHENTICATED
+from app.models import User
 from app.schemas import (
     ErrorResponse,
     LoginRequest,
@@ -52,9 +63,13 @@ def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> A
         },
     },
 )
-def logout(session: Annotated[Session, Depends(get_db)]) -> None:
+def logout(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    user: Annotated[User, Depends(current_user)],
+) -> None:
     """Revoke the current session on the server."""
-    raise _NOT_IMPLEMENTED
+    if credentials is not None:
+        REVOKED_TOKENS.add(credentials.credentials)
 
 
 @router.get(

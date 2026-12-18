@@ -58,6 +58,29 @@ def create_task(
     )
 
 
+@router.get(
+    "",
+    response_model=list[TaskRead],
+    responses={
+        NOT_AUTHENTICATED.status: {
+            "model": ErrorResponse,
+            "description": NOT_AUTHENTICATED.message,
+        },
+    },
+)
+def list_tasks(
+    session: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(current_user)],
+) -> list[TaskRead]:
+    """List the signed-in user's own tasks, oldest due date first, undated last."""
+    tasks = session.scalars(
+        select(Task)
+        .where(Task.user_id == user.id)
+        .order_by(Task.due_date.is_(None), Task.due_date, Task.title)
+    ).all()
+    return [_read(task) for task in tasks]
+
+
 @router.patch(
     "/{task_id}",
     response_model=TaskRead,
