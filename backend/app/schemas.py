@@ -63,6 +63,21 @@ class TaskCreate(ApiModel):
     due_date: date | None = None
 
 
+class TaskUpdate(ApiModel):
+    """Partial update: only the fields sent are changed (see model_fields_set).
+
+    due_date sent as null clears it.
+    """
+
+    title: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+        | None
+    ) = None
+    notes: str | None = None
+    due_date: date | None = None
+    is_done: bool | None = None
+
+
 class TaskRead(ApiModel):
     id: str
     title: str

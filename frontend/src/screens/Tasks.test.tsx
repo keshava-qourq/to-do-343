@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const get = vi.hoisted(() => vi.fn());
 const post = vi.hoisted(() => vi.fn());
-vi.mock("@/api/client", () => ({ api: { GET: get, POST: post } }));
+const patch = vi.hoisted(() => vi.fn());
+vi.mock("@/api/client", () => ({ api: { GET: get, POST: post, PATCH: patch } }));
 
 import Tasks from "./Tasks";
 
@@ -24,6 +25,7 @@ describe("Tasks", () => {
   beforeEach(() => {
     get.mockReset();
     post.mockReset();
+    patch.mockReset();
     window.localStorage.clear();
   });
 
@@ -41,6 +43,50 @@ describe("Tasks", () => {
     expect(await screen.findByText("login page")).toBeTruthy();
     expect(screen.queryByText("Your tasks")).toBeNull();
     expect(window.localStorage.getItem("session_token")).toBeNull();
+  });
+
+  it("[AC-021] [AC-022] marking done then not done sends PATCH", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    patch.mockResolvedValue({ data: {}, response: { status: 200 } });
+    renderScreen();
+    const user = userEvent.setup();
+    const box = await screen.findByRole(
+      "checkbox",
+      { name: "Mark done: Renew car insurance" },
+      { timeout: 3000 },
+    );
+    await user.click(box);
+    expect(patch).toHaveBeenCalledWith("/tasks/{task_id}", {
+      params: { path: { task_id: "t-1042" } },
+      body: { is_done: true },
+    });
+    const undo = await screen.findByRole("checkbox", {
+      name: "Mark not done: Renew car insurance",
+    });
+    await user.click(undo);
+    expect(patch).toHaveBeenLastCalledWith("/tasks/{task_id}", {
+      params: { path: { task_id: "t-1042" } },
+      body: { is_done: false },
+    });
+  });
+
+  it("[AC-021] reverts the status when the update fails", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    patch.mockResolvedValue({ error: {}, response: { status: 404 } });
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole(
+        "checkbox",
+        { name: "Mark done: Renew car insurance" },
+        { timeout: 3000 },
+      ),
+    );
+    expect(
+      await screen.findByRole("checkbox", { name: "Mark done: Renew car insurance" }),
+    ).toBeTruthy();
   });
 
   it("[AC-006] log out ends the session and returns to login", async () => {

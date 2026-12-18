@@ -22,6 +22,12 @@ NOT_AUTHENTICATED = ApiError(
     message="Sign in first.",
 )
 
+TASK_NOT_FOUND = ApiError(
+    code="TASK_NOT_FOUND",
+    status=404,
+    message="Task not found.",
+)
+
 EMAIL_ALREADY_REGISTERED = ApiError(
     code="EMAIL_ALREADY_REGISTERED",
     status=409,

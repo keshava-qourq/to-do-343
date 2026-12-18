@@ -127,11 +127,22 @@ function TaskList({ onLogout }) {
   const undated = filtered.filter((t) => !t.due_date);
   const shown = dated.concat(undated);
 
-  const toggle = (t) => {
-    setTasks((list) => list.map((x) => (x.id === t.id ? { ...x, is_done: !x.is_done } : x)));
-    setMessage(
-      t.is_done ? '"' + t.title + '" is back on your list.' : '"' + t.title + '" marked done.',
-    );
+  const toggle = async (t) => {
+    const next = !t.is_done;
+    const set = (value) =>
+      setTasks((list) => list.map((x) => (x.id === t.id ? { ...x, is_done: value } : x)));
+    set(next);
+    setMessage(next ? '"' + t.title + '" marked done.' : '"' + t.title + '" is back on your list.');
+    try {
+      const { error } = await api.PATCH("/tasks/{task_id}", {
+        params: { path: { task_id: t.id } },
+        body: { is_done: next },
+      });
+      if (error) throw new Error("update failed");
+    } catch {
+      set(t.is_done);
+      setMessage('Could not update "' + t.title + '". Try again.');
+    }
   };
   const askDelete = (t, e) => {
     triggerRef.current = e.currentTarget;
