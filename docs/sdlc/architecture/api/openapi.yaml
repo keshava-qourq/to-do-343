@@ -2,6 +2,251 @@
 openapi: 3.1.0
 info:
   title: To-do
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /auth/login:
+    post:
+      summary: Log in with email and password. Any failure returns the same generic
+        401 message.
+      description: Log in with email and password. Any failure returns the same generic
+        401 message.
+      operationId: post_auth_login
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ email, password }'
+      responses:
+        '200':
+          description: '200 { token, token_type: ''bearer'', user: { id, email } }'
+  /auth/logout:
+    post:
+      summary: Revoke the current session on the server.
+      description: Revoke the current session on the server.
+      operationId: post_auth_logout
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: none
+      responses:
+        '200':
+          description: '204'
+      security:
+      - bearerAuth: []
+  /auth/me:
+    get:
+      summary: Return the signed-in user. The SPA uses it to check whether a stored
+        token is still valid.
+      description: Return the signed-in user. The SPA uses it to check whether a stored
+        token is still valid.
+      operationId: get_auth_me
+      parameters: []
+      responses:
+        '200':
+          description: 200 { id, email }
+      security:
+      - bearerAuth: []
+  /auth/signup:
+    post:
+      summary: Create an account and start a session. Returns 409 if the email is
+        already registered and 422 with field messages for an
+      description: Create an account and start a session. Returns 409 if the email
+        is already registered and 422 with field messages for an invalid email or
+        empty password.
+      operationId: post_auth_signup
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ email, password }'
+      responses:
+        '200':
+          description: '201 { token, token_type: ''bearer'', user: { id, email } }'
+  /tasks:
+    get:
+      summary: 'List the caller''s own tasks. Query: status=all|open|done (default
+        all), order=asc|desc by due date (default asc), tasks '
+      description: 'List the caller''s own tasks. Query: status=all|open|done (default
+        all), order=asc|desc by due date (default asc), tasks with no due date always
+        last.'
+      operationId: get_tasks
+      parameters: []
+      responses:
+        '200':
+          description: 200 [ { id, title, notes, due_date, is_done, created_at, updated_at
+            } ]
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create a task. Title is required, notes and due_date are optional.
+        New tasks are not done. An empty title returns 422.
+      description: Create a task. Title is required, notes and due_date are optional.
+        New tasks are not done. An empty title returns 422.
+      operationId: post_tasks
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ title, notes?, due_date? }'
+      responses:
+        '200':
+          description: 201 task
+      security:
+      - bearerAuth: []
+  /tasks/{task_id}:
+    get:
+      summary: Get one of the caller's tasks. Returns 404 for any task not owned by
+        the caller.
+      description: Get one of the caller's tasks. Returns 404 for any task not owned
+        by the caller.
+      operationId: get_tasks_task_id
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 200 task
+      security:
+      - bearerAuth: []
+    patch:
+      summary: Partial update of title, notes, due_date (null clears it) or is_done.
+        Used for edit and for marking done or not done. An
+      description: Partial update of title, notes, due_date (null clears it) or is_done.
+        Used for edit and for marking done or not done. An empty title returns 422
+        and the old title is kept. A non-owned task returns 404 and is unchanged.
+      operationId: patch_tasks_task_id
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ title?, notes?, due_date?, is_done? }'
+      responses:
+        '200':
+          description: 200 task
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Permanently delete one of the caller's tasks. The SPA asks for confirmation
+        first. A non-owned task returns 404 and is u
+      description: Permanently delete one of the caller's tasks. The SPA asks for
+        confirmation first. A non-owned task returns 404 and is unchanged.
+      operationId: delete_tasks_task_id
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '204'
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    users:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        password_hash:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - password_hash
+      - is_active
+      - created_at
+    sessions:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        token_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - token_hash
+      - created_at
+      - last_seen_at
+      - expires_at
+    tasks:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        notes:
+          type: string
+        due_date:
+          type: string
+          format: date
+        is_done:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - title
+      - is_done
+      - created_at
+      - updated_at
