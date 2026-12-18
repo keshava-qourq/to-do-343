@@ -5,6 +5,11 @@ generated route returns until it has been implemented. Every model is an ApiMode
 so its JSON uses camelCase names (app/api_model.py).
 """
 
+from datetime import date
+from typing import Annotated
+
+from pydantic import StringConstraints
+
 from app.api_model import ApiModel
 
 
@@ -50,6 +55,20 @@ class LoginRequest(ApiModel):
 class LoginResponse(ApiModel):
     token: str
     user: UserRead
+
+
+class TaskCreate(ApiModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+    notes: str | None = None
+    due_date: date | None = None
+
+
+class TaskRead(ApiModel):
+    id: str
+    title: str
+    notes: str | None = None
+    due_date: date | None = None
+    done: bool
 
 
 class ErrorResponse(ApiModel):

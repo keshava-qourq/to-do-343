@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
+import { api } from "@/api/client";
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
@@ -92,12 +93,8 @@ export default function Screen() {
   const { ArrowLeft, Plus, Check, X, AlertCircle, CheckCircle, Calendar, Clock } = Icons;
 
   const [tasks, setTasks] = React.useState(INITIAL_TASKS);
-  const [selectedId, setSelectedId] = React.useState("tsk_0001");
-  const [form, setForm] = React.useState({
-    title: INITIAL_TASKS[0].title,
-    notes: INITIAL_TASKS[0].notes,
-    due: INITIAL_TASKS[0].due_date || "",
-  });
+  const [selectedId, setSelectedId] = React.useState(null);
+  const [form, setForm] = React.useState(EMPTY_FORM);
   const [errors, setErrors] = React.useState({});
   const [saving, setSaving] = React.useState(false);
   const [message, setMessage] = React.useState(null);
@@ -152,6 +149,42 @@ export default function Screen() {
     }
     setErrors({});
     setSaving(true);
+    if (!selected) {
+      const notes = form.notes.trim();
+      api
+        .POST("/tasks", {
+          body: { title, notes: notes || null, due_date: form.due || null },
+        })
+        .then(({ data, response }) => {
+          if (data) {
+            setTasks((list) => [
+              ...list,
+              {
+                id: data.id,
+                title: data.title,
+                notes: data.notes || "",
+                due_date: data.due_date || null,
+                is_done: Boolean(data.done),
+                created_at: TODAY,
+                updated_at: TODAY,
+              },
+            ]);
+            setForm(EMPTY_FORM);
+            setMessage({
+              text: "Added “" + data.title + "” to your list. The form is clear for the next one.",
+            });
+          } else if (response?.status === 422) {
+            setErrors({
+              title: "Add a title to save this task. Your notes and due date are kept.",
+            });
+          } else {
+            setErrors({ title: "The task could not be saved. Please try again." });
+          }
+        })
+        .catch(() => setErrors({ title: "The task could not be saved. Please try again." }))
+        .finally(() => setSaving(false));
+      return;
+    }
     timer.current = setTimeout(() => {
       const notes = form.notes.trim();
       const due = form.due || null;
