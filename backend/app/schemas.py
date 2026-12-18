@@ -42,6 +42,16 @@ class SignupResponse(ApiModel):
     user: UserRead
 
 
+class LoginRequest(ApiModel):
+    email: str
+    password: str
+
+
+class LoginResponse(ApiModel):
+    token: str
+    user: UserRead
+
+
 class ErrorResponse(ApiModel):
     code: str
     message: str

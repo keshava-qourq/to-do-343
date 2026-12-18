@@ -10,6 +10,18 @@ class ApiError:
     message: str
 
 
+INVALID_CREDENTIALS = ApiError(
+    code="INVALID_CREDENTIALS",
+    status=401,
+    message="Incorrect email or password.",
+)
+
+NOT_AUTHENTICATED = ApiError(
+    code="NOT_AUTHENTICATED",
+    status=401,
+    message="Sign in first.",
+)
+
 EMAIL_ALREADY_REGISTERED = ApiError(
     code="EMAIL_ALREADY_REGISTERED",
     status=409,

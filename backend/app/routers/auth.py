@@ -9,12 +9,67 @@ from sqlalchemy.orm import Session
 
 from app.auth import _KEY, USER_ROLE, ensure_user, find_user, issue_token
 from app.database import get_db
-from app.errors import EMAIL_ALREADY_REGISTERED
-from app.schemas import ErrorResponse, SignupRequest, SignupResponse, UserRead
+from app.errors import EMAIL_ALREADY_REGISTERED, INVALID_CREDENTIALS, NOT_AUTHENTICATED
+from app.schemas import (
+    ErrorResponse,
+    LoginRequest,
+    LoginResponse,
+    SignupRequest,
+    SignupResponse,
+    UserRead,
+)
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+_NOT_IMPLEMENTED = HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "Not implemented yet.")
+
+
+@router.post(
+    "/login",
+    response_model=LoginResponse,
+    responses={
+        INVALID_CREDENTIALS.status: {
+            "model": ErrorResponse,
+            "description": INVALID_CREDENTIALS.message,
+        },
+    },
+)
+def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> Any:
+    """Log in with email and password. Every failure returns the same generic 401."""
+    raise _NOT_IMPLEMENTED
+
+
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        NOT_AUTHENTICATED.status: {
+            "model": ErrorResponse,
+            "description": NOT_AUTHENTICATED.message,
+        },
+    },
+)
+def logout(session: Annotated[Session, Depends(get_db)]) -> None:
+    """Revoke the current session on the server."""
+    raise _NOT_IMPLEMENTED
+
+
+@router.get(
+    "/me",
+    response_model=UserRead,
+    responses={
+        NOT_AUTHENTICATED.status: {
+            "model": ErrorResponse,
+            "description": NOT_AUTHENTICATED.message,
+        },
+    },
+)
+def me(session: Annotated[Session, Depends(get_db)]) -> Any:
+    """Return the signed-in user."""
+    raise _NOT_IMPLEMENTED
 
 
 def _field_error(field: str, message: str) -> dict[str, Any]:

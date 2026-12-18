@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
@@ -41,30 +43,10 @@ export default function Screen() {
   const border = "3px solid " + ink;
 
   React.useEffect(() => {
-    if (status !== "loading") return undefined;
-    const t = setTimeout(() => {
-      const ok = REGISTERED.includes(email.trim().toLowerCase()) && password.length >= 8;
-      if (ok) {
-        setStatus("done");
-      } else {
-        setStatus("idle");
-        setFormError(true);
-      }
-    }, 900);
-    return () => clearTimeout(t);
-  }, [status]);
-
-  React.useEffect(() => {
-    if (status !== "done") return undefined;
-    const t = setTimeout(() => navigate("tasks"), 1400);
-    return () => clearTimeout(t);
-  }, [status]);
-
-  React.useEffect(() => {
     if (formError && alertRef.current) alertRef.current.focus();
   }, [formError]);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (status === "loading") return;
     const next = {};
@@ -80,6 +62,20 @@ export default function Screen() {
     }
     setNotice(null);
     setStatus("loading");
+    try {
+      const { data } = await api.POST("/auth/login", {
+        body: { email: email.trim(), password },
+      });
+      if (data?.token) {
+        setSessionToken(data.token);
+        navigate("tasks");
+        return;
+      }
+    } catch {
+      // treated as a failed login
+    }
+    setStatus("idle");
+    setFormError(true);
   };
 
   const fieldStyle = (bad) => ({

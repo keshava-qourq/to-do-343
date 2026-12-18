@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
+import { api } from "@/api/client";
+import { clearSessionToken, getSessionToken } from "@/lib/api";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
@@ -87,7 +89,7 @@ const relText = (s) => {
   return Math.abs(n) === 1 ? "1 day overdue" : Math.abs(n) + " days overdue";
 };
 
-export default function Screen() {
+function TaskList({ onLogout }) {
   const navigate = useNavigate();
   const { Plus, Edit, Trash, Check, AlertCircle, Calendar, X, ArrowRight } = Icons;
   const [tasks, setTasks] = React.useState(START_TASKS);
@@ -248,7 +250,7 @@ export default function Screen() {
             Signed in as {USER_EMAIL}
           </p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="bs-btn" onClick={() => navigate("log-in")}>
+            <button type="button" className="bs-btn" onClick={onLogout}>
               Log out
             </button>
             <button
@@ -637,4 +639,49 @@ export default function Screen() {
       ) : null}
     </div>
   );
+}
+
+export default function Screen() {
+  const navigate = useNavigate();
+  const [state, setState] = React.useState(getSessionToken() ? "checking" : "out");
+
+  React.useEffect(() => {
+    if (state === "out") {
+      navigate("log-in");
+      return undefined;
+    }
+    if (state !== "checking") return undefined;
+    let live = true;
+    api
+      .GET("/auth/me")
+      .then(({ data }) => {
+        if (!live) return;
+        if (data) setState("in");
+        else {
+          clearSessionToken();
+          setState("out");
+        }
+      })
+      .catch(() => {
+        if (!live) return;
+        clearSessionToken();
+        setState("out");
+      });
+    return () => {
+      live = false;
+    };
+  }, [state]);
+
+  const logout = async () => {
+    try {
+      await api.POST("/auth/logout");
+    } catch {
+      // the local session ends regardless
+    }
+    clearSessionToken();
+    setState("out");
+  };
+
+  if (state !== "in") return null;
+  return <TaskList onLogout={logout} />;
 }
