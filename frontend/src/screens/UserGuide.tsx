@@ -7,9 +7,8 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Select } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Search, Check, X, User, Home, Clock, Edit, Filter, ArrowRight, AlertCircle } = Icons;
 
 const SECTIONS = [
@@ -101,7 +100,7 @@ const SECTIONS = [
     steps: [
       "Do not enter sensitive operational information in a title or in notes.",
       "That includes grid or network details, control-system information and customer consumption data.",
-      "Write the reminder, not the detail. \"Check the Thursday maintenance window\" is fine. Switching steps or meter readings are not.",
+      'Write the reminder, not the detail. "Check the Thursday maintenance window" is fine. Switching steps or meter readings are not.',
       "Questions about what is allowed go to your organisation's security or compliance team.",
     ],
     action: null,
@@ -125,7 +124,11 @@ const FILTERS = [
 
 function fmt(iso) {
   if (!iso) return "No due date";
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function FilterSortDemo() {
@@ -152,25 +155,54 @@ function FilterSortDemo() {
   });
 
   return (
-    <div className="mt-8" style={{ border: line, boxShadow: "6px 6px 0 " + brand.primaryColor, backgroundColor: brand.backgroundColor }}>
-      <div className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-6" style={{ borderBottom: line }}>
+    <div
+      className="mt-8"
+      style={{
+        border: line,
+        boxShadow: "6px 6px 0 " + brand.primaryColor,
+        backgroundColor: brand.backgroundColor,
+      }}
+    >
+      <div
+        className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-6"
+        style={{ borderBottom: line }}
+      >
         <div>
-          <h3 className="text-2xl font-bold" style={{ fontFamily: brand.fontHeading }}>Try it on sample tasks</h3>
-          <p className="mt-1 text-sm" style={{ color: brand.neutralColor }}>These six tasks are examples. Nothing here is saved.</p>
+          <h3 className="text-2xl font-bold" style={{ fontFamily: brand.fontHeading }}>
+            Try it on sample tasks
+          </h3>
+          <p className="mt-1 text-sm" style={{ color: brand.neutralColor }}>
+            These six tasks are examples. Nothing here is saved.
+          </p>
         </div>
         <div className="flex flex-wrap gap-4">
           <div role="group" aria-label="Filter by status" className="flex pl-[3px]">
             {FILTERS.map((f) => (
-              <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
-                className="bs-btn min-h-[44px] px-4 text-sm font-bold uppercase tracking-wide" style={seg(filter === f.key)}>
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={filter === f.key}
+                onClick={() => setFilter(f.key)}
+                className="bs-btn min-h-[44px] px-4 text-sm font-bold uppercase tracking-wide"
+                style={seg(filter === f.key)}
+              >
                 {f.label}
               </button>
             ))}
           </div>
           <div role="group" aria-label="Sort by due date" className="flex pl-[3px]">
-            {[{ key: "asc", label: "Earliest first" }, { key: "desc", label: "Latest first" }].map((s) => (
-              <button key={s.key} type="button" aria-pressed={dir === s.key} onClick={() => setDir(s.key)}
-                className="bs-btn min-h-[44px] px-4 text-sm font-bold uppercase tracking-wide" style={seg(dir === s.key)}>
+            {[
+              { key: "asc", label: "Earliest first" },
+              { key: "desc", label: "Latest first" },
+            ].map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                aria-pressed={dir === s.key}
+                onClick={() => setDir(s.key)}
+                className="bs-btn min-h-[44px] px-4 text-sm font-bold uppercase tracking-wide"
+                style={seg(dir === s.key)}
+              >
                 {s.label}
               </button>
             ))}
@@ -178,20 +210,55 @@ function FilterSortDemo() {
         </div>
       </div>
       {shown.length === 0 ? (
-        <p className="p-6 text-sm" style={{ fontFamily: brand.fontBody }}>Nothing matches this filter. Choose All to see every task.</p>
+        <p className="p-6 text-sm" style={{ fontFamily: brand.fontBody }}>
+          Nothing matches this filter. Choose All to see every task.
+        </p>
       ) : (
         <ul aria-live="polite">
           {shown.map((t, i) => (
-            <li key={t.id} className="bs-row flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-6"
-              style={{ borderTop: i === 0 ? "none" : "1px dashed " + brand.neutralColor }}>
-              <label className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-3" style={{ minWidth: 200 }}>
-                <input type="checkbox" checked={t.done} onChange={() => setTasks((p) => p.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))}
-                  className="bs-focus h-5 w-5 shrink-0" style={{ accentColor: brand.primaryColor }} />
-                <span className="text-sm font-bold" style={{ textDecoration: t.done ? "line-through" : "none", color: t.done ? brand.neutralColor : brand.primaryColor }}>{t.title}</span>
+            <li
+              key={t.id}
+              className="bs-row flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-6"
+              style={{ borderTop: i === 0 ? "none" : "1px dashed " + brand.neutralColor }}
+            >
+              <label
+                className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-3"
+                style={{ minWidth: 200 }}
+              >
+                <input
+                  type="checkbox"
+                  checked={t.done}
+                  onChange={() =>
+                    setTasks((p) => p.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))
+                  }
+                  className="bs-focus h-5 w-5 shrink-0"
+                  style={{ accentColor: brand.primaryColor }}
+                />
+                <span
+                  className="text-sm font-bold"
+                  style={{
+                    textDecoration: t.done ? "line-through" : "none",
+                    color: t.done ? brand.neutralColor : brand.primaryColor,
+                  }}
+                >
+                  {t.title}
+                </span>
               </label>
-              <span className="text-sm" style={{ fontVariantNumeric: "tabular-nums", color: brand.neutralColor }}>{fmt(t.due)}</span>
-              <span className="inline-flex w-24 items-center gap-1 text-xs font-bold uppercase" style={{ border: "2px solid " + brand.primaryColor, padding: "2px 8px" }}>
-                {t.done ? <Check size={12} aria-hidden="true" /> : <Clock size={12} aria-hidden="true" />}
+              <span
+                className="text-sm"
+                style={{ fontVariantNumeric: "tabular-nums", color: brand.neutralColor }}
+              >
+                {fmt(t.due)}
+              </span>
+              <span
+                className="inline-flex w-24 items-center gap-1 text-xs font-bold uppercase"
+                style={{ border: "2px solid " + brand.primaryColor, padding: "2px 8px" }}
+              >
+                {t.done ? (
+                  <Check size={12} aria-hidden="true" />
+                ) : (
+                  <Clock size={12} aria-hidden="true" />
+                )}
                 {t.done ? "Done" : "Not done"}
               </span>
             </li>
@@ -209,15 +276,17 @@ export default function Screen() {
   const line = "3px solid " + brand.primaryColor;
 
   const term = q.trim().toLowerCase();
-  const visible = SECTIONS.map((s, i) => ({ ...s, n: i + 1 })).filter((s) =>
-    !term || (s.title + " " + s.intro + " " + s.steps.join(" ")).toLowerCase().includes(term)
+  const visible = SECTIONS.map((s, i) => ({ ...s, n: i + 1 })).filter(
+    (s) =>
+      !term || (s.title + " " + s.intro + " " + s.steps.join(" ")).toLowerCase().includes(term),
   );
 
   const jump = (id) => {
     setCurrent(id);
     const el = document.getElementById("guide-" + id);
     if (el) {
-      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       el.focus({ preventScroll: true });
     }
@@ -238,62 +307,144 @@ export default function Screen() {
   `;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 p-4 sm:p-8" style={{ fontFamily: brand.fontBody, color: brand.primaryColor }}>
+    <div
+      className="mx-auto max-w-6xl space-y-12 p-4 sm:p-8"
+      style={{ fontFamily: brand.fontBody, color: brand.primaryColor }}
+    >
       <style>{css}</style>
 
-      <header className="grid gap-8 lg:grid-cols-[1fr_320px] lg:items-end" style={{ borderBottom: line, paddingBottom: 32 }}>
+      <header
+        className="grid gap-8 lg:grid-cols-[1fr_320px] lg:items-end"
+        style={{ borderBottom: line, paddingBottom: 32 }}
+      >
         <div>
-          <h1 style={{ fontFamily: brand.fontHeading, fontWeight: 700, fontSize: "clamp(48px, 11vw, 120px)", lineHeight: 0.92, letterSpacing: "-0.02em" }}>
+          <h1
+            style={{
+              fontFamily: brand.fontHeading,
+              fontWeight: 700,
+              fontSize: "clamp(48px, 11vw, 120px)",
+              lineHeight: 0.92,
+              letterSpacing: "-0.02em",
+            }}
+          >
             User guide
           </h1>
           <p className="mt-6 max-w-xl text-base" style={{ lineHeight: 1.6 }}>
-            Eight short parts: signing up, logging in, managing tasks, filtering and sorting. Your list stays yours, and it is not the place for operational secrets.
+            Eight short parts: signing up, logging in, managing tasks, filtering and sorting. Your
+            list stays yours, and it is not the place for operational secrets.
           </p>
         </div>
         <div className="space-y-4">
-          <p className="text-sm font-bold uppercase tracking-wide" style={{ color: brand.neutralColor }}>About 4 minutes to read</p>
-          <button type="button" onClick={() => navigate("tasks")} className="bs-btn bs-lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 text-sm font-bold uppercase tracking-wide"
-            style={{ backgroundColor: brand.primaryColor, color: brand.backgroundColor, border: line }}>
+          <p
+            className="text-sm font-bold uppercase tracking-wide"
+            style={{ color: brand.neutralColor }}
+          >
+            About 4 minutes to read
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("tasks")}
+            className="bs-btn bs-lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 text-sm font-bold uppercase tracking-wide"
+            style={{
+              backgroundColor: brand.primaryColor,
+              color: brand.backgroundColor,
+              border: line,
+            }}
+          >
             <Home size={16} aria-hidden="true" /> Open your task list
           </button>
         </div>
       </header>
 
-      <div role="note" aria-label="Privacy notice" className="flex gap-4 p-4 sm:p-6"
-        style={{ border: line, boxShadow: "6px 6px 0 " + brand.accentColor, backgroundColor: brand.backgroundColor }}>
+      <div
+        role="note"
+        aria-label="Privacy notice"
+        className="flex gap-4 p-4 sm:p-6"
+        style={{
+          border: line,
+          boxShadow: "6px 6px 0 " + brand.accentColor,
+          backgroundColor: brand.backgroundColor,
+        }}
+      >
         <AlertCircle size={24} aria-hidden="true" className="mt-1 shrink-0" />
         <p className="text-sm" style={{ lineHeight: 1.6 }}>
-          <strong>Keep sensitive operational information out of your tasks.</strong> That means grid details, control-system information and customer consumption data. This app is for everyday to-dos.{" "}
-          <button type="button" onClick={() => { setQ(""); setTimeout(() => jump("sensitive"), 0); }} className="bs-focus font-bold underline">Read what to keep out</button>
+          <strong>Keep sensitive operational information out of your tasks.</strong> That means grid
+          details, control-system information and customer consumption data. This app is for
+          everyday to-dos.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              setTimeout(() => jump("sensitive"), 0);
+            }}
+            className="bs-focus font-bold underline"
+          >
+            Read what to keep out
+          </button>
         </p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr] lg:gap-12">
         <aside className="lg:sticky lg:top-6 lg:self-start">
           <div>
-            <label htmlFor="guide-search" className="text-sm font-bold uppercase tracking-wide">Search the guide</label>
+            <label htmlFor="guide-search" className="text-sm font-bold uppercase tracking-wide">
+              Search the guide
+            </label>
             <div className="relative mt-2">
-              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-              <input id="guide-search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+              />
+              <input
+                id="guide-search"
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
                 placeholder="delete, sort, share"
                 className="bs-input min-h-[48px] w-full pl-10 pr-3 text-sm"
-                style={{ border: line, backgroundColor: brand.backgroundColor, color: brand.primaryColor, borderRadius: 0, fontFamily: brand.fontBody }} />
+                style={{
+                  border: line,
+                  backgroundColor: brand.backgroundColor,
+                  color: brand.primaryColor,
+                  borderRadius: 0,
+                  fontFamily: brand.fontBody,
+                }}
+              />
             </div>
           </div>
           <nav aria-label="Guide contents" className="mt-6">
-            <h2 className="text-2xl font-bold" style={{ fontFamily: brand.fontHeading }}>Contents</h2>
+            <h2 className="text-2xl font-bold" style={{ fontFamily: brand.fontHeading }}>
+              Contents
+            </h2>
             {visible.length === 0 ? (
-              <p className="mt-3 text-sm" style={{ color: brand.neutralColor }}>No parts match.</p>
+              <p className="mt-3 text-sm" style={{ color: brand.neutralColor }}>
+                No parts match.
+              </p>
             ) : (
               <ol className="mt-3">
                 {visible.map((s) => {
                   const on = current === s.id;
                   return (
                     <li key={s.id} style={{ borderTop: "1px dashed " + brand.neutralColor }}>
-                      <button type="button" onClick={() => jump(s.id)} aria-current={on ? "location" : undefined}
+                      <button
+                        type="button"
+                        onClick={() => jump(s.id)}
+                        aria-current={on ? "location" : undefined}
                         className="bs-focus flex min-h-[44px] w-full items-center gap-3 py-2 text-left text-sm"
-                        style={{ fontWeight: on ? 700 : 400, borderLeft: on ? "6px solid " + brand.accentColor : "6px solid transparent", paddingLeft: 8 }}>
-                        <span style={{ fontVariantNumeric: "tabular-nums", color: brand.neutralColor }}>{String(s.n).padStart(2, "0")}</span>
+                        style={{
+                          fontWeight: on ? 700 : 400,
+                          borderLeft: on
+                            ? "6px solid " + brand.accentColor
+                            : "6px solid transparent",
+                          paddingLeft: 8,
+                        }}
+                      >
+                        <span
+                          style={{ fontVariantNumeric: "tabular-nums", color: brand.neutralColor }}
+                        >
+                          {String(s.n).padStart(2, "0")}
+                        </span>
                         <span>{s.title}</span>
                       </button>
                     </li>
@@ -306,40 +457,99 @@ export default function Screen() {
 
         <div className="space-y-10" aria-live="polite">
           {visible.length === 0 ? (
-            <div className="p-8" style={{ border: line, boxShadow: "6px 6px 0 " + brand.primaryColor }}>
-              <h2 className="text-3xl font-bold" style={{ fontFamily: brand.fontHeading }}>Nothing in the guide says "{q}"</h2>
-              <p className="mt-3 max-w-md text-sm" style={{ lineHeight: 1.6 }}>Try a plainer word such as task, password, due date or private. Or clear the search and read from the top.</p>
-              <button type="button" onClick={() => setQ("")} className="bs-btn bs-lift mt-6 inline-flex min-h-[44px] items-center gap-2 px-5 text-sm font-bold uppercase tracking-wide"
-                style={{ border: line, backgroundColor: brand.backgroundColor, color: brand.primaryColor }}>
+            <div
+              className="p-8"
+              style={{ border: line, boxShadow: "6px 6px 0 " + brand.primaryColor }}
+            >
+              <h2 className="text-3xl font-bold" style={{ fontFamily: brand.fontHeading }}>
+                Nothing in the guide says "{q}"
+              </h2>
+              <p className="mt-3 max-w-md text-sm" style={{ lineHeight: 1.6 }}>
+                Try a plainer word such as task, password, due date or private. Or clear the search
+                and read from the top.
+              </p>
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                className="bs-btn bs-lift mt-6 inline-flex min-h-[44px] items-center gap-2 px-5 text-sm font-bold uppercase tracking-wide"
+                style={{
+                  border: line,
+                  backgroundColor: brand.backgroundColor,
+                  color: brand.primaryColor,
+                }}
+              >
                 <X size={16} aria-hidden="true" /> Clear search
               </button>
             </div>
           ) : (
             visible.map((s) => (
-              <section key={s.id} id={"guide-" + s.id} tabIndex={-1} aria-labelledby={"h-" + s.id} className="bs-sec p-5 sm:p-8"
-                style={{ border: line, boxShadow: "6px 6px 0 " + brand.primaryColor, backgroundColor: brand.backgroundColor }}>
+              <section
+                key={s.id}
+                id={"guide-" + s.id}
+                tabIndex={-1}
+                aria-labelledby={"h-" + s.id}
+                className="bs-sec p-5 sm:p-8"
+                style={{
+                  border: line,
+                  boxShadow: "6px 6px 0 " + brand.primaryColor,
+                  backgroundColor: brand.backgroundColor,
+                }}
+              >
                 <div className="flex items-baseline gap-4">
-                  <span className="text-sm font-bold" style={{ fontVariantNumeric: "tabular-nums", color: brand.neutralColor }}>{String(s.n).padStart(2, "0")}</span>
-                  <h2 id={"h-" + s.id} className="text-3xl font-bold sm:text-4xl" style={{ fontFamily: brand.fontHeading, lineHeight: 1.05 }}>{s.title}</h2>
+                  <span
+                    className="text-sm font-bold"
+                    style={{ fontVariantNumeric: "tabular-nums", color: brand.neutralColor }}
+                  >
+                    {String(s.n).padStart(2, "0")}
+                  </span>
+                  <h2
+                    id={"h-" + s.id}
+                    className="text-3xl font-bold sm:text-4xl"
+                    style={{ fontFamily: brand.fontHeading, lineHeight: 1.05 }}
+                  >
+                    {s.title}
+                  </h2>
                 </div>
-                <p className="mt-4 max-w-xl text-base" style={{ lineHeight: 1.6 }}>{s.intro}</p>
+                <p className="mt-4 max-w-xl text-base" style={{ lineHeight: 1.6 }}>
+                  {s.intro}
+                </p>
                 <ol className="mt-6 max-w-2xl">
                   {s.steps.map((step, i) => (
-                    <li key={i} className="flex gap-4 py-3 text-sm" style={{ borderTop: "1px dashed " + brand.neutralColor, lineHeight: 1.6 }}>
-                      <span className="w-6 shrink-0 font-bold" style={{ fontVariantNumeric: "tabular-nums" }}>{i + 1}.</span>
+                    <li
+                      key={i}
+                      className="flex gap-4 py-3 text-sm"
+                      style={{ borderTop: "1px dashed " + brand.neutralColor, lineHeight: 1.6 }}
+                    >
+                      <span
+                        className="w-6 shrink-0 font-bold"
+                        style={{ fontVariantNumeric: "tabular-nums" }}
+                      >
+                        {i + 1}.
+                      </span>
                       <span>{step}</span>
                     </li>
                   ))}
                 </ol>
                 {s.id === "private" && (
-                  <p className="mt-4 inline-flex items-center gap-2 px-3 py-2 text-sm font-bold uppercase tracking-wide" style={{ border: "2px solid " + brand.primaryColor }}>
+                  <p
+                    className="mt-4 inline-flex items-center gap-2 px-3 py-2 text-sm font-bold uppercase tracking-wide"
+                    style={{ border: "2px solid " + brand.primaryColor }}
+                  >
                     <User size={14} aria-hidden="true" /> One list. One owner. No sharing.
                   </p>
                 )}
                 {s.id === "filter-sort" && <FilterSortDemo />}
                 {s.action && (
-                  <button type="button" onClick={() => navigate(s.action.route)} className="bs-btn bs-lift mt-6 inline-flex min-h-[44px] items-center gap-2 px-5 text-sm font-bold uppercase tracking-wide"
-                    style={{ border: line, backgroundColor: brand.backgroundColor, color: brand.primaryColor }}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(s.action.route)}
+                    className="bs-btn bs-lift mt-6 inline-flex min-h-[44px] items-center gap-2 px-5 text-sm font-bold uppercase tracking-wide"
+                    style={{
+                      border: line,
+                      backgroundColor: brand.backgroundColor,
+                      color: brand.primaryColor,
+                    }}
+                  >
                     {s.action.label} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 )}
