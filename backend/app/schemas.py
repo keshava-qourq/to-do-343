@@ -30,3 +30,18 @@ class UserRead(ApiModel):
     id: str
     email: str
     role: str
+
+
+class SignupRequest(ApiModel):
+    email: str
+    password: str
+
+
+class SignupResponse(ApiModel):
+    token: str
+    user: UserRead
+
+
+class ErrorResponse(ApiModel):
+    code: str
+    message: str
