@@ -4,7 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const post = vi.hoisted(() => vi.fn());
-vi.mock("@/api/client", () => ({ api: { POST: post } }));
+const patch = vi.hoisted(() => vi.fn());
+vi.mock("@/api/client", () => ({ api: { POST: post, PATCH: patch } }));
 
 import TaskEditor from "./TaskEditor";
 
@@ -17,7 +18,64 @@ function renderScreen() {
 }
 
 describe("TaskEditor", () => {
-  beforeEach(() => post.mockReset());
+  beforeEach(() => {
+    post.mockReset();
+    patch.mockReset();
+  });
+
+  it("[AC-018] saves a changed title and shows it in the list", async () => {
+    patch.mockResolvedValue({
+      data: {
+        id: "tsk_0001",
+        title: "Renew licence",
+        notes: "x",
+        dueDate: "2026-12-22",
+        done: false,
+      },
+      response: { status: 200 },
+    });
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Renew car registration/ }));
+    const title = screen.getByLabelText(/title/i);
+    await user.clear(title);
+    await user.type(title, "Renew licence");
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByRole("button", { name: /Renew licence/ })).toBeTruthy();
+    expect(patch.mock.calls[0][1].params.path.task_id).toBe("tsk_0001");
+    expect(patch.mock.calls[0][1].body.title).toBe("Renew licence");
+  });
+
+  it("[AC-019] clearing the due date saves null", async () => {
+    patch.mockResolvedValue({
+      data: {
+        id: "tsk_0001",
+        title: "Renew car registration",
+        notes: "n",
+        dueDate: null,
+        done: false,
+      },
+      response: { status: 200 },
+    });
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Renew car registration/ }));
+    await user.click(screen.getByRole("button", { name: /clear date/i }));
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByText(/It now has no due date/)).toBeTruthy();
+    expect(patch.mock.calls[0][1].body.dueDate).toBeNull();
+  });
+
+  it("[AC-020] an empty title is rejected and the previous title is kept", async () => {
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Renew car registration/ }));
+    await user.clear(screen.getByLabelText(/title/i));
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByText(/A task needs a title/)).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+    expect(screen.getAllByText("Renew car registration").length).toBeGreaterThan(0);
+  });
 
   it("[AC-015] saves a task with only a title and lists it", async () => {
     post.mockResolvedValue({

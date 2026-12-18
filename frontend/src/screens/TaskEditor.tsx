@@ -185,33 +185,41 @@ export default function Screen() {
         .finally(() => setSaving(false));
       return;
     }
-    timer.current = setTimeout(() => {
-      const notes = form.notes.trim();
-      const due = form.due || null;
-      if (selected) {
-        setTasks((list) =>
-          list.map((t) =>
-            t.id === selected.id ? { ...t, title, notes, due_date: due, updated_at: TODAY } : t,
-          ),
-        );
-        setForm({ title, notes, due: due || "" });
-        setMessage({
-          text: "Saved changes to “" + title + "”." + (due ? "" : " It now has no due date."),
-        });
-      } else {
-        const next = Math.max(0, ...tasks.map((t) => Number(t.id.slice(4)))) + 1;
-        const id = "tsk_" + String(next).padStart(4, "0");
-        setTasks((list) => [
-          ...list,
-          { id, title, notes, due_date: due, is_done: false, created_at: TODAY, updated_at: TODAY },
-        ]);
-        setForm(EMPTY_FORM);
-        setMessage({
-          text: "Added “" + title + "” to your list. The form is clear for the next one.",
-        });
-      }
-      setSaving(false);
-    }, 450);
+    const failTitle = "The task could not be saved. Please try again.";
+    api
+      .PATCH("/tasks/{task_id}", {
+        params: { path: { task_id: selected.id } },
+        body: { title, notes: form.notes.trim() || null, dueDate: form.due || null },
+      })
+      .then(({ data, response }) => {
+        if (data) {
+          const notes = data.notes || "";
+          const due = data.dueDate || data.due_date || null;
+          setTasks((list) =>
+            list.map((t) =>
+              t.id === selected.id
+                ? { ...t, title: data.title, notes, due_date: due, updated_at: TODAY }
+                : t,
+            ),
+          );
+          setForm({ title: data.title, notes, due: due || "" });
+          setMessage({
+            text:
+              "Saved changes to “" + data.title + "”." + (due ? "" : " It now has no due date."),
+          });
+        } else if (response?.status === 422) {
+          setErrors({
+            title:
+              "A task needs a title. The saved title, “" +
+              selected.title +
+              "”, is kept until you save a new one.",
+          });
+        } else {
+          setErrors({ title: failTitle });
+        }
+      })
+      .catch(() => setErrors({ title: failTitle }))
+      .finally(() => setSaving(false));
   }
 
   const frame = {

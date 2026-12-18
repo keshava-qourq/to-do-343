@@ -35,6 +35,34 @@ def test_ac021_empty_title_is_rejected_and_title_kept(auth_client: TestClient):
     assert auth_client.get(f"/tasks/{tid}").json()["title"] == "Buy milk"
 
 
+def test_ac018_edits_title_notes_and_due_date(auth_client: TestClient):
+    tid = auth_client.post(
+        "/tasks", json={"title": "a", "notes": "n", "dueDate": "2030-01-01"}
+    ).json()["id"]
+    r = auth_client.patch(
+        f"/tasks/{tid}", json={"title": "b", "notes": "m", "dueDate": "2030-02-02"}
+    )
+    assert r.status_code == 200
+    again = auth_client.get(f"/tasks/{tid}").json()
+    assert (again["title"], again["notes"], again["dueDate"]) == ("b", "m", "2030-02-02")
+
+
+def test_ac019_clearing_due_date_keeps_title_and_notes(auth_client: TestClient):
+    tid = auth_client.post(
+        "/tasks", json={"title": "a", "notes": "n", "dueDate": "2030-01-01"}
+    ).json()["id"]
+    auth_client.patch(f"/tasks/{tid}", json={"dueDate": None})
+    again = auth_client.get(f"/tasks/{tid}").json()
+    assert again["dueDate"] is None
+    assert (again["title"], again["notes"]) == ("a", "n")
+
+
+def test_ac020_blank_title_is_rejected(auth_client: TestClient):
+    tid = _make(auth_client)
+    assert auth_client.patch(f"/tasks/{tid}", json={"title": "   "}).status_code == 422
+    assert auth_client.get(f"/tasks/{tid}").json()["title"] == "Buy milk"
+
+
 def test_ac021_due_date_null_clears_it(auth_client: TestClient):
     tid = auth_client.post("/tasks", json={"title": "x", "dueDate": "2030-01-01"}).json()["id"]
     r = auth_client.patch(f"/tasks/{tid}", json={"dueDate": None})
