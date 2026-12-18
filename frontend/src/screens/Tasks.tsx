@@ -156,11 +156,20 @@ function TaskList({ onLogout }) {
       else if (headingRef.current) headingRef.current.focus();
     }, 0);
   };
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const t = pending;
-    setTasks((list) => list.filter((x) => x.id !== t.id));
-    setMessage('"' + t.title + '" deleted for good.');
-    closeDialog(true);
+    try {
+      const { error } = await api.DELETE("/tasks/{task_id}", {
+        params: { path: { task_id: t.id } },
+      });
+      if (error) throw new Error("delete failed");
+      setTasks((list) => list.filter((x) => x.id !== t.id));
+      setMessage('"' + t.title + '" deleted for good.');
+      closeDialog(true);
+    } catch {
+      setMessage('Could not delete "' + t.title + '". Try again.');
+      closeDialog(false);
+    }
   };
   const onDialogKey = (e) => {
     if (e.key === "Escape") {

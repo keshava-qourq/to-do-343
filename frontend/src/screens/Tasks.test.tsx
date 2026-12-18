@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const get = vi.hoisted(() => vi.fn());
 const post = vi.hoisted(() => vi.fn());
 const patch = vi.hoisted(() => vi.fn());
-vi.mock("@/api/client", () => ({ api: { GET: get, POST: post, PATCH: patch } }));
+const del = vi.hoisted(() => vi.fn());
+vi.mock("@/api/client", () => ({ api: { GET: get, POST: post, PATCH: patch, DELETE: del } }));
 
 import Tasks from "./Tasks";
 
@@ -26,6 +27,7 @@ describe("Tasks", () => {
     get.mockReset();
     post.mockReset();
     patch.mockReset();
+    del.mockReset();
     window.localStorage.clear();
   });
 
@@ -87,6 +89,50 @@ describe("Tasks", () => {
     expect(
       await screen.findByRole("checkbox", { name: "Mark done: Renew car insurance" }),
     ).toBeTruthy();
+  });
+
+  it("[AC-023] confirming delete calls DELETE and removes the task", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    del.mockResolvedValue({ response: { status: 200 } });
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Renew car insurance" }, { timeout: 3000 }),
+    );
+    await user.click(screen.getByRole("button", { name: /Delete task/ }));
+    expect(del).toHaveBeenCalledWith("/tasks/{task_id}", {
+      params: { path: { task_id: "t-1042" } },
+    });
+    await waitFor(() => expect(screen.queryByText("Renew car insurance")).toBeNull());
+  });
+
+  it("[AC-023] keeps the task when the delete fails", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    del.mockResolvedValue({ error: {}, response: { status: 404 } });
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Renew car insurance" }, { timeout: 3000 }),
+    );
+    await user.click(screen.getByRole("button", { name: /Delete task/ }));
+    expect(await screen.findByText(/Could not delete/)).toBeTruthy();
+    expect(screen.getByText("Renew car insurance")).toBeTruthy();
+  });
+
+  it("[AC-024] cancelling delete leaves the task and sends nothing", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    renderScreen();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Renew car insurance" }, { timeout: 3000 }),
+    );
+    await user.click(screen.getByRole("button", { name: /Keep task/ }));
+    expect(del).not.toHaveBeenCalled();
+    expect(screen.getByText("Renew car insurance")).toBeTruthy();
+    expect(screen.queryByText("Delete this task?")).toBeNull();
   });
 
   it("[AC-006] log out ends the session and returns to login", async () => {

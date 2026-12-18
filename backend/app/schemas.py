@@ -86,6 +86,11 @@ class TaskRead(ApiModel):
     done: bool
 
 
+class TaskDeleteResponse(ApiModel):
+    id: str
+    deleted: bool
+
+
 class ErrorResponse(ApiModel):
     code: str
     message: str

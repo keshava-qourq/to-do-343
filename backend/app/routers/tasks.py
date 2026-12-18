@@ -11,7 +11,13 @@ from app.auth import current_user
 from app.database import get_db
 from app.errors import NOT_AUTHENTICATED, TASK_NOT_FOUND
 from app.models import Task, User
-from app.schemas import ErrorResponse, TaskCreate, TaskRead, TaskUpdate
+from app.schemas import (
+    ErrorResponse,
+    TaskCreate,
+    TaskDeleteResponse,
+    TaskRead,
+    TaskUpdate,
+)
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
@@ -108,6 +114,32 @@ def get_task(
 ) -> TaskRead:
     """Read an owned task. Not owned or unknown is a 404."""
     return _read(_owned_task(session, task_id, user))
+
+
+@router.delete(
+    "/{task_id}",
+    response_model=TaskDeleteResponse,
+    responses={
+        NOT_AUTHENTICATED.status: {
+            "model": ErrorResponse,
+            "description": NOT_AUTHENTICATED.message,
+        },
+        TASK_NOT_FOUND.status: {
+            "model": ErrorResponse,
+            "description": TASK_NOT_FOUND.message,
+        },
+    },
+)
+def delete_task(
+    task_id: str,
+    session: Annotated[Session, Depends(get_db)],
+    user: Annotated[User, Depends(current_user)],
+) -> TaskDeleteResponse:
+    """Permanently delete an owned task. Not owned or unknown is a 404 and nothing changes."""
+    task = _owned_task(session, task_id, user)
+    session.delete(task)
+    session.commit()
+    return TaskDeleteResponse(id=task_id, deleted=True)
 
 
 def _owned_task(session: Session, task_id: str, user: User) -> Task:
