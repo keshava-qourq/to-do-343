@@ -4,6 +4,7 @@ import SignUp from "@/screens/SignUp";
 import LogIn from "@/screens/LogIn";
 import Tasks from "@/screens/Tasks";
 import TaskEditor from "@/screens/TaskEditor";
+import TaskDetail from "@/screens/TaskDetail";
 import UserGuide from "@/screens/UserGuide";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -56,6 +57,8 @@ export default function App() {
       <Route path="/log-in" element={<LogIn />} />
       <Route element={<Shell />}>
         <Route path="/tasks" element={<Tasks />} />
+        <Route path="/tasks/:taskId" element={<TaskDetail />} />
+        <Route path="/tasks/:taskId/edit" element={<TaskDetail />} />
         <Route path="/task-editor" element={<TaskEditor />} />
         <Route path="/user-guide" element={<UserGuide />} />
       </Route>

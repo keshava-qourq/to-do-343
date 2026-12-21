@@ -3,13 +3,13 @@
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import current_user
 from app.database import get_db
-from app.errors import NOT_AUTHENTICATED, TASK_NOT_FOUND
+from app.errors import NOT_AUTHENTICATED, TASK_NOT_FOUND, ApiException
 from app.models import Task, User
 from app.schemas import (
     ErrorResponse,
@@ -170,10 +170,7 @@ def delete_task(
 def _owned_task(session: Session, task_id: str, user: User) -> Task:
     task = session.scalar(select(Task).where(Task.id == task_id, Task.user_id == user.id))
     if task is None:
-        raise HTTPException(
-            status_code=TASK_NOT_FOUND.status,
-            detail={"code": TASK_NOT_FOUND.code, "message": TASK_NOT_FOUND.message},
-        )
+        raise ApiException(TASK_NOT_FOUND)
     return task
 
 

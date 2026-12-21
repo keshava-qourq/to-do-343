@@ -1,0 +1,40 @@
+- generic [ref=e4]:
+    - generic [ref=e5]:
+        - generic [ref=e6]: To-do
+        - generic [ref=e7]: FRI 18 DEC 2026
+    - main [ref=e9]:
+        - region "Log in" [ref=e10]:
+            - generic [ref=e11]:
+                - heading "Log in" [level=1] [ref=e12]
+                - paragraph [ref=e14]: Pick up your list where you left it. Tasks, notes and due dates, kept for one reader.
+            - list [ref=e15]:
+                - listitem [ref=e16]:
+                    - generic [ref=e20]: Your list is private. Only you can see it.
+                - listitem [ref=e21]:
+                    - generic [ref=e25]: Passwords are stored hashed. Pages load over HTTPS only.
+                - listitem [ref=e26]:
+                    - generic [ref=e30]: Sessions end after a period of inactivity.
+        - region "Log in form" [ref=e31]:
+            - status [ref=e32]:
+                - paragraph [ref=e37]:
+                    - strong [ref=e38]: Your session ended.
+                    - text: You were inactive for too long, so we signed you out. Log in to see your tasks again.
+                - button "Dismiss session notice" [ref=e39]
+            - generic [ref=e42]:
+                - heading "Your account" [level=2] [ref=e43]
+                - paragraph [ref=e44]: Email and password. Nothing else to remember.
+                - generic [ref=e45]:
+                    - generic [ref=e46]:
+                        - generic [ref=e47]: EMAIL
+                        - textbox "EMAIL" [ref=e48]
+                    - generic [ref=e49]:
+                        - generic [ref=e50]: PASSWORD
+                        - generic [ref=e51]:
+                            - textbox "PASSWORD" [ref=e52]
+                            - button "Show password" [ref=e53]: SHOW
+                - button "LOG IN" [ref=e54]
+                - generic [ref=e57]:
+                    - paragraph [ref=e58]:
+                        - text: New here?
+                        - button "Create an account" [ref=e59]
+                    - button "Read the user guide" [ref=e60]

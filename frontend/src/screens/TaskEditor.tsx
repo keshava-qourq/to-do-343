@@ -1,8 +1,10 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
+import { useLocation, useNavigate as useRouterNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
@@ -92,9 +94,31 @@ export default function Screen() {
   const { Button, Input, Textarea, Label } = UI;
   const { ArrowLeft, Plus, Check, X, AlertCircle, CheckCircle, Calendar, Clock } = Icons;
 
-  const [tasks, setTasks] = React.useState(INITIAL_TASKS);
-  const [selectedId, setSelectedId] = React.useState(null);
-  const [form, setForm] = React.useState(EMPTY_FORM);
+  const routerNavigate = useRouterNavigate();
+  // The task list sends the task to edit along with the navigation.
+  const incoming = useLocation().state?.task ?? null;
+  const [tasks, setTasks] = React.useState(() =>
+    incoming
+      ? [
+          {
+            id: incoming.id,
+            title: incoming.title,
+            notes: incoming.notes || "",
+            due_date: incoming.due_date || null,
+            is_done: Boolean(incoming.is_done),
+            created_at: TODAY,
+            updated_at: TODAY,
+          },
+          ...INITIAL_TASKS,
+        ]
+      : INITIAL_TASKS,
+  );
+  const [selectedId, setSelectedId] = React.useState(incoming ? incoming.id : null);
+  const [form, setForm] = React.useState(
+    incoming
+      ? { title: incoming.title, notes: incoming.notes || "", due: incoming.due_date || "" }
+      : EMPTY_FORM,
+  );
   const [errors, setErrors] = React.useState({});
   const [saving, setSaving] = React.useState(false);
   const [message, setMessage] = React.useState(null);
@@ -137,7 +161,7 @@ export default function Screen() {
     if (!title) {
       setErrors({
         title: selected
-          ? "A task needs a title. The saved title, “" +
+          ? "A task needs a title. The title cannot be empty. The saved title, “" +
             selected.title +
             "”, is kept until you save a new one."
           : "Add a title to save this task. Your notes and due date are kept.",
@@ -156,6 +180,11 @@ export default function Screen() {
           body: { title, notes: notes || null, due_date: form.due || null },
         })
         .then(({ data, response }) => {
+          if (response?.status === 401) {
+            clearSessionToken();
+            routerNavigate("/log-in");
+            return;
+          }
           if (data) {
             setTasks((list) => [
               ...list,
@@ -163,7 +192,7 @@ export default function Screen() {
                 id: data.id,
                 title: data.title,
                 notes: data.notes || "",
-                due_date: data.due_date || null,
+                due_date: data.dueDate || data.due_date || null,
                 is_done: Boolean(data.done),
                 created_at: TODAY,
                 updated_at: TODAY,
@@ -192,6 +221,11 @@ export default function Screen() {
         body: { title, notes: form.notes.trim() || null, dueDate: form.due || null },
       })
       .then(({ data, response }) => {
+        if (response?.status === 401) {
+          clearSessionToken();
+          routerNavigate("/log-in");
+          return;
+        }
         if (data) {
           const notes = data.notes || "";
           const due = data.dueDate || data.due_date || null;
@@ -207,10 +241,11 @@ export default function Screen() {
             text:
               "Saved changes to “" + data.title + "”." + (due ? "" : " It now has no due date."),
           });
+          routerNavigate("/tasks");
         } else if (response?.status === 422) {
           setErrors({
             title:
-              "A task needs a title. The saved title, “" +
+              "A task needs a title. The title cannot be empty. The saved title, “" +
               selected.title +
               "”, is kept until you save a new one.",
           });

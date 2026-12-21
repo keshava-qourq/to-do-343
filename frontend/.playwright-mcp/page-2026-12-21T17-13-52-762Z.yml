@@ -1,0 +1,22 @@
+- generic [ref=e3]:
+    - banner [ref=e4]:
+        - paragraph [ref=e5]: To-do
+        - paragraph [ref=e6]: Vol. 01 — Issue 10 — 2026
+    - generic [ref=e7]:
+        - heading "Sign up." [level=1] [ref=e8]
+        - main [ref=e9]:
+            - generic [ref=e10]:
+                - generic [ref=e11]:
+                    - generic [ref=e12]: 01 / Email
+                    - textbox "01 / Email" [ref=e13]: setup.admin-probe1@example.com
+                - generic [ref=e14]:
+                    - generic [ref=e15]: 02 / Password
+                    - textbox "02 / Password" [ref=e16]: Gs7-0123456789abcdef01
+                - alert [ref=e23]: Sign-up failed. Please try again.
+                - button "Enter →" [ref=e17]
+            - paragraph [ref=e18]:
+                - text: Have an account?
+                - button "Log in" [ref=e19]
+    - contentinfo [ref=e20]:
+        - generic [ref=e21]: © To-do
+        - generic [ref=e22]: Privacy · Terms · Help

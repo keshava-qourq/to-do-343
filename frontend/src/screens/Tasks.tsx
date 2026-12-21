@@ -1,6 +1,7 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
+import { useNavigate as useRouterNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
 import { clearSessionToken, getSessionToken } from "@/lib/api";
@@ -21,7 +22,7 @@ const toDate = (s) => {
 };
 const fmtDate = (s) => {
   const d = toDate(s);
-  return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+  return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
 };
 const dayDiff = (s) => Math.round((toDate(s) - toDate(TODAY)) / 86400000);
 const relText = (s) => {
@@ -34,6 +35,7 @@ const relText = (s) => {
 
 function TaskList({ onLogout, onExpired }) {
   const navigate = useNavigate();
+  const routerNavigate = useRouterNavigate();
   const { Plus, Edit, Trash, Check, AlertCircle, Calendar, X, ArrowRight } = Icons;
   const [tasks, setTasks] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -60,7 +62,9 @@ function TaskList({ onLogout, onExpired }) {
         if (error || !data) setLoadError(true);
         else {
           setLoadError(false);
-          setTasks(data.map((t) => ({ ...t, is_done: t.done, due_date: t.due_date || "" })));
+          setTasks(
+            data.map((t) => ({ ...t, is_done: t.done, due_date: t.dueDate || t.due_date || "" })),
+          );
         }
         setLoading(false);
       })
@@ -216,6 +220,7 @@ function TaskList({ onLogout, onExpired }) {
       <style>{css}</style>
 
       <header
+        aria-hidden={pending ? "true" : undefined}
         className="flex flex-wrap items-end justify-between gap-6"
         style={{ borderBottom: border, paddingBottom: 24 }}
       >
@@ -250,7 +255,11 @@ function TaskList({ onLogout, onExpired }) {
         </div>
       </header>
 
-      <div className="bs-layout" style={{ marginTop: 40 }}>
+      <div
+        className="bs-layout"
+        style={{ marginTop: 40 }}
+        aria-hidden={pending ? "true" : undefined}
+      >
         <aside className="space-y-8" aria-label="Summary and controls">
           <section style={{ ...box, padding: 24 }} aria-labelledby="sum-h">
             <h2
@@ -506,7 +515,19 @@ function TaskList({ onLogout, onExpired }) {
                             >
                               <Check size={12} aria-hidden="true" /> Done
                             </span>
-                          ) : null}
+                          ) : (
+                            <span
+                              style={{
+                                ...label,
+                                fontSize: 11,
+                                border: "2px solid " + ink,
+                                padding: "0 6px",
+                                textDecoration: "none",
+                              }}
+                            >
+                              Not done
+                            </span>
+                          )}
                         </p>
                         {t.notes ? (
                           <p style={{ color: brand.neutralColor, fontSize: 14, marginTop: 4 }}>
@@ -545,7 +566,7 @@ function TaskList({ onLogout, onExpired }) {
                         <button
                           type="button"
                           className="bs-btn"
-                          onClick={() => navigate("task-editor")}
+                          onClick={() => routerNavigate("/task-editor", { state: { task: t } })}
                           aria-label={"Edit " + t.title}
                         >
                           <Edit size={16} aria-hidden="true" /> Edit

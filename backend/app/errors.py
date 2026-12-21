@@ -10,6 +10,15 @@ class ApiError:
     message: str
 
 
+class ApiException(Exception):
+    """Raised by a route or dependency; main.py answers it with a top-level {code, message}."""
+
+    def __init__(self, error: ApiError, headers: dict[str, str] | None = None) -> None:
+        super().__init__(error.message)
+        self.error = error
+        self.headers = headers
+
+
 INVALID_CREDENTIALS = ApiError(
     code="INVALID_CREDENTIALS",
     status=401,

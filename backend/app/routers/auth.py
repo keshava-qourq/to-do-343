@@ -1,17 +1,15 @@
-"""Sign-up route."""
+"""Auth routes: login, logout, me and sign-up."""
 
 import re
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.auth import (
-    _KEY,
     USER_ROLE,
-    _bearer,
+    bearer,
     current_user,
     end_session,
     ensure_user,
@@ -20,7 +18,12 @@ from app.auth import (
     verify_password,
 )
 from app.database import get_db
-from app.errors import EMAIL_ALREADY_REGISTERED, INVALID_CREDENTIALS, NOT_AUTHENTICATED
+from app.errors import (
+    EMAIL_ALREADY_REGISTERED,
+    INVALID_CREDENTIALS,
+    NOT_AUTHENTICATED,
+    ApiException,
+)
 from app.models import User
 from app.schemas import (
     ErrorResponse,
@@ -36,7 +39,8 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-_NOT_IMPLEMENTED = HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "Not implemented yet.")
+def _user_read(user: User) -> UserRead:
+    return UserRead(id=user.id, email=user.email, role=user.role)
 
 
 @router.post(
@@ -49,17 +53,14 @@ _NOT_IMPLEMENTED = HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "Not implement
         },
     },
 )
-def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> Any:
+def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> LoginResponse:
     """Log in with email and password. Every failure returns the same generic 401."""
     user = find_user(session, body.email.strip())
     if user is None or not verify_password(body.password, user.password_hash or ""):
-        return JSONResponse(
-            status_code=INVALID_CREDENTIALS.status,
-            content={"code": INVALID_CREDENTIALS.code, "message": INVALID_CREDENTIALS.message},
-        )
+        raise ApiException(INVALID_CREDENTIALS)
     token = issue_token(session, user)
     session.commit()
-    return LoginResponse(token=token)
+    return LoginResponse(token=token, user=_user_read(user))
 
 
 @router.post(
@@ -73,8 +74,8 @@ def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> A
     },
 )
 def logout(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
-    user: Annotated[User, Depends(current_user)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    _user: Annotated[User, Depends(current_user)],
     session: Annotated[Session, Depends(get_db)],
 ) -> None:
     """Revoke the current session on the server."""
@@ -92,9 +93,9 @@ def logout(
         },
     },
 )
-def me(user: Annotated[User, Depends(current_user)]) -> Any:
+def me(user: Annotated[User, Depends(current_user)]) -> UserRead:
     """Return the signed-in user."""
-    return UserRead(id=str(getattr(user, _KEY)), email=user.email, role=user.role)
+    return _user_read(user)
 
 
 def _field_error(field: str, message: str) -> dict[str, Any]:
@@ -112,7 +113,7 @@ def _field_error(field: str, message: str) -> dict[str, Any]:
         },
     },
 )
-def signup(body: SignupRequest, session: Annotated[Session, Depends(get_db)]) -> Any:
+def signup(body: SignupRequest, session: Annotated[Session, Depends(get_db)]) -> SignupResponse:
     """Create an account and start a session."""
     email = body.email.strip()
     errors = []
@@ -123,19 +124,10 @@ def signup(body: SignupRequest, session: Annotated[Session, Depends(get_db)]) ->
     if errors:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=errors)
     if not ensure_user(session, email=email, password=body.password, role=USER_ROLE):
-        return JSONResponse(
-            status_code=EMAIL_ALREADY_REGISTERED.status,
-            content={
-                "code": EMAIL_ALREADY_REGISTERED.code,
-                "message": EMAIL_ALREADY_REGISTERED.message,
-            },
-        )
+        raise ApiException(EMAIL_ALREADY_REGISTERED)
     session.commit()
     user = find_user(session, email)
     assert user is not None
     token = issue_token(session, user)
     session.commit()
-    return SignupResponse(
-        token=token,
-        user=UserRead(id=str(getattr(user, _KEY)), email=user.email, role=user.role),
-    )
+    return SignupResponse(token=token, user=_user_read(user))
