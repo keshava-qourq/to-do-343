@@ -3,6 +3,19 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## 631597f25613 — 2026-12-21
+
+**Commit:** `631597f`
+
+**Delivered:**
+- US-004: See only my own tasks
+- US-006: Guidance on sensitive information
+- US-011: Task list home screen
+- US-012: Filter tasks by status
+- US-013: Sort tasks by due date
+- US-015: Setup guide
+- US-016: User guide
+
 ## f1ea80e113d2 — 2026-12-18
 
 **Commit:** `f1ea80e`
