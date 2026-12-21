@@ -72,7 +72,7 @@ def list_tasks(
     session: Annotated[Session, Depends(get_db)],
     user: Annotated[User, Depends(current_user)],
     status_filter: Annotated[Literal["all", "open", "done"], Query(alias="status")] = "all",
-    order: Literal["asc", "desc"] = "asc",
+    order: Annotated[Literal["asc", "desc"], Query()] = "asc",
 ) -> list[TaskRead]:
     """List the signed-in user's own tasks by due date, undated last."""
     query = select(Task).where(Task.user_id == user.id)
