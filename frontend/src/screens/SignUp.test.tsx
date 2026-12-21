@@ -48,6 +48,11 @@ describe("SignUp", () => {
     expect(screen.queryByText("task list page")).toBeNull();
   });
 
+  it("[AC-035] stacks the layout to one column on narrow screens", () => {
+    const { container } = renderScreen();
+    expect(container.querySelector(".grid-cols-1")).not.toBeNull();
+  });
+
   it("[AC-003] shows a message for an invalid email and sends nothing", async () => {
     renderScreen();
     await fill("not-an-email", crypto.randomUUID());

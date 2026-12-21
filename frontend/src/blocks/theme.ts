@@ -67,7 +67,8 @@ const DEFAULTS: SlotTheme = {
     itemSubtitle: "truncate text-sm opacity-80",
     itemMeta: "text-xs opacity-60",
     badge: "rounded-full border border-[var(--brand-border)] px-2 py-0.5 text-xs",
-    action: "rounded-[var(--brand-radius)] border border-[var(--brand-border)] px-3 py-1 text-sm",
+    action:
+      "min-h-11 rounded-[var(--brand-radius)] border border-[var(--brand-border)] px-3 py-1 text-sm",
     empty: "p-6 text-center text-sm",
     skeleton: "h-14 animate-pulse rounded-[var(--brand-radius)] bg-[var(--brand-border)]",
     error: "flex items-center gap-2 p-5 text-sm",

@@ -16,6 +16,18 @@
   --brand-bg: #f4f4f0;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
 body {
   background: var(--brand-background);
   color: var(--brand-fg);

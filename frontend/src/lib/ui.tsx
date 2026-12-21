@@ -25,8 +25,8 @@ const BUTTON_VARIANTS: Record<string, string> = {
 };
 
 const BUTTON_SIZES: Record<string, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-9 px-4 text-sm",
+  sm: "h-11 px-3 text-sm md:h-8",
+  md: "h-11 px-4 text-sm md:h-9",
   lg: "h-11 px-6 text-base",
 };
 
@@ -104,7 +104,7 @@ const FIELD =
   "focus:ring-1 focus:ring-[var(--brand-primary)]";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cx(FIELD, "h-9", className)} />;
+  return <input {...props} className={cx(FIELD, "h-11 md:h-9", className)} />;
 }
 
 export function Textarea({
@@ -127,7 +127,7 @@ export function Select({
   options?: Array<{ value: string; label: string }>;
 }) {
   return (
-    <select {...props} className={cx(FIELD, "h-9", className)}>
+    <select {...props} className={cx(FIELD, "h-11 md:h-9", className)}>
       {children ??
         options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -143,7 +143,10 @@ export function Checkbox({ className, ...props }: React.InputHTMLAttributes<HTML
     <input
       {...props}
       type="checkbox"
-      className={cx("h-4 w-4 rounded border-slate-300 accent-[var(--brand-primary)]", className)}
+      className={cx(
+        "h-6 w-6 rounded border-slate-300 md:h-4 md:w-4 accent-[var(--brand-primary)]",
+        className,
+      )}
     />
   );
 }

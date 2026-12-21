@@ -15,4 +15,14 @@ describe("App", () => {
     // The menu belongs to the screens behind sign-in, so none of its links is here.
     expect(screen.queryByRole("link", { name: "Task list" })).toBeNull();
   });
+
+  it("[AC-035] stacks the menu above the page on narrow screens", () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/user-guide"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector("div.flex-col.md\\:flex-row")).not.toBeNull();
+    expect(container.querySelector("main.min-w-0")).not.toBeNull();
+  });
 });
