@@ -21,7 +21,7 @@ const toDate = (s) => {
 };
 const fmtDate = (s) => {
   const d = toDate(s);
-  return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+  return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
 };
 const dayDiff = (s) => Math.round((toDate(s) - toDate(TODAY)) / 86400000);
 const relText = (s) => {
@@ -60,7 +60,9 @@ function TaskList({ onLogout, onExpired }) {
         if (error || !data) setLoadError(true);
         else {
           setLoadError(false);
-          setTasks(data.map((t) => ({ ...t, is_done: t.done, due_date: t.due_date || "" })));
+          setTasks(
+            data.map((t) => ({ ...t, is_done: t.done, due_date: t.dueDate || t.due_date || "" })),
+          );
         }
         setLoading(false);
       })

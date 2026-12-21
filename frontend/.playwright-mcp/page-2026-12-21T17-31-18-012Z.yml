@@ -1,0 +1,40 @@
+- generic [ref=f1e4]:
+    - generic [ref=f1e5]:
+        - generic [ref=f1e6]: To-do
+        - generic [ref=f1e7]: FRI 18 DEC 2026
+    - main [ref=f1e9]:
+        - region "Log in" [ref=f1e10]:
+            - generic [ref=f1e11]:
+                - heading "Log in" [level=1] [ref=f1e12]
+                - paragraph [ref=f1e14]: Pick up your list where you left it. Tasks, notes and due dates, kept for one reader.
+            - list [ref=f1e15]:
+                - listitem [ref=f1e16]:
+                    - generic [ref=f1e20]: Your list is private. Only you can see it.
+                - listitem [ref=f1e21]:
+                    - generic [ref=f1e25]: Passwords are stored hashed. Pages load over HTTPS only.
+                - listitem [ref=f1e26]:
+                    - generic [ref=f1e30]: Sessions end after a period of inactivity.
+        - region "Log in form" [ref=f1e31]:
+            - status [ref=f1e32]:
+                - paragraph [ref=f1e37]:
+                    - strong [ref=f1e38]: Your session ended.
+                    - text: You were inactive for too long, so we signed you out. Log in to see your tasks again.
+                - button "Dismiss session notice" [ref=f1e39]
+            - generic [ref=f1e42]:
+                - heading "Your account" [level=2] [ref=f1e43]
+                - paragraph [ref=f1e44]: Email and password. Nothing else to remember.
+                - generic [ref=f1e45]:
+                    - generic [ref=f1e46]:
+                        - generic [ref=f1e47]: EMAIL
+                        - textbox "EMAIL" [ref=f1e48]
+                    - generic [ref=f1e49]:
+                        - generic [ref=f1e50]: PASSWORD
+                        - generic [ref=f1e51]:
+                            - textbox "PASSWORD" [ref=f1e52]
+                            - button "Show password" [ref=f1e53]: SHOW
+                - button "LOG IN" [ref=f1e54]
+                - generic [ref=f1e57]:
+                    - paragraph [ref=f1e58]:
+                        - text: New here?
+                        - button "Create an account" [ref=f1e59]
+                    - button "Read the user guide" [ref=f1e60]

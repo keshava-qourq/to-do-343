@@ -1,10 +1,4 @@
-"""Application entrypoint.
-
-Generated from the approved architecture: one router per component that owns
-endpoints, one route per endpoint the API spec declares. Every generated route
-is a stub that returns a typed placeholder, so the service starts, serves its
-OpenAPI document and passes its tests before a single handler is implemented.
-"""
+"""Application entrypoint: wires the routers (app/routers/), the middleware and the startup."""
 
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -13,12 +7,12 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import inspect
 
-from app import auth
 from app.database import DATABASE_URL, engine
-from app.routers import auth as auth_signup
+from app.errors import ApiException
+from app.routers import auth as auth_router
 from app.routers import tasks as tasks_router
 from app.seed import seed_from_env
 
@@ -75,7 +69,12 @@ app = FastAPI(
 # unless that origin is allowed here. In development that is the Vite dev server; when
 # deployed, the platform injects the frontend's real URL as ALLOWED_ORIGINS (comma
 # separated). Point ALLOWED_ORIGINS at the real thing and nothing else has to change.
-_dev_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+_dev_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+]
 _allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -95,19 +94,38 @@ async def enforce_https(
     if os.getenv("ENFORCE_HTTPS", "true").strip().lower() == "false":
         return await call_next(request)
     proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
-    if proto != "https" and request.url.path != "/health":
+    # A local run: a client on this machine talking to a loopback address, with no proxy in
+    # between (a proxy always sets x-forwarded-proto). There is no network to protect and no
+    # certificate for localhost, so a redirect would only break the app for its own browser.
+    loopback = {"127.0.0.1", "::1", "localhost"}
+    local_run = (
+        "x-forwarded-proto" not in request.headers
+        and request.client is not None
+        and request.client.host in loopback
+        and request.url.hostname in loopback
+    )
+    if proto != "https" and not local_run and request.url.path != "/health":
         return RedirectResponse(str(request.url.replace(scheme="https")), status_code=307)
     response = await call_next(request)
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
 
-app.include_router(auth.router)
-app.include_router(auth_signup.router)
+@app.exception_handler(ApiException)
+async def api_exception_handler(request: Request, exc: ApiException) -> JSONResponse:
+    """Every API error is a top-level {code, message} body, the ErrorResponse model."""
+    return JSONResponse(
+        status_code=exc.error.status,
+        content={"code": exc.error.code, "message": exc.error.message},
+        headers=exc.headers,
+    )
+
+
+app.include_router(auth_router.router)
 app.include_router(tasks_router.router)
 
 
 @app.get("/health")
 async def health() -> dict[str, str]:
-    """Liveness probe, and the only route here that is not a stub."""
+    """Liveness probe."""
     return {"status": "ok"}

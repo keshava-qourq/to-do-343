@@ -1,0 +1,22 @@
+- generic [ref=f2e3]:
+    - banner [ref=f2e4]:
+        - paragraph [ref=f2e5]: To-do
+        - paragraph [ref=f2e6]: Vol. 01 — Issue 10 — 2026
+    - generic [ref=f2e7]:
+        - heading "Sign up." [level=1] [ref=f2e8]
+        - main [ref=f2e9]:
+            - generic [ref=f2e10]:
+                - generic [ref=f2e11]:
+                    - generic [ref=f2e12]: 01 / Email
+                    - textbox "01 / Email" [ref=f2e13]: probe-dana1@example.com
+                - generic [ref=f2e14]:
+                    - generic [ref=f2e15]: 02 / Password
+                    - textbox "02 / Password" [ref=f2e16]: CorrectHorse9!
+                - alert [ref=f2e23]: Sign-up failed. Please try again.
+                - button "Enter →" [ref=f2e17]
+            - paragraph [ref=f2e18]:
+                - text: Have an account?
+                - button "Log in" [ref=f2e19]
+    - contentinfo [ref=f2e20]:
+        - generic [ref=f2e21]: © To-do
+        - generic [ref=f2e22]: Privacy · Terms · Help

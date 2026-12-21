@@ -1,0 +1,256 @@
+- generic [ref=e61]:
+    - complementary [ref=e62]:
+        - paragraph [ref=e63]: To-do
+        - navigation [ref=e64]:
+            - link "Task list" [ref=e65] [cursor=pointer]:
+                - /url: /tasks
+            - link "Task editor" [ref=e66] [cursor=pointer]:
+                - /url: /task-editor
+            - link "User guide" [ref=e67] [cursor=pointer]:
+                - /url: ""
+    - main [ref=e68]:
+        - generic [ref=e69]:
+            - generic [ref=e70]:
+                - generic [ref=e71]:
+                    - heading "User guide" [level=1] [ref=e72]
+                    - paragraph [ref=e73]: "Eight short parts: signing up, logging in, managing tasks, filtering and sorting. Your list stays yours, and it is not the place for operational secrets."
+                    - paragraph [ref=e74]: Do not enter sensitive operational, grid or customer consumption information in tasks.
+                - generic [ref=e75]:
+                    - paragraph [ref=e76]: About 4 minutes to read
+                    - button "Open your task list" [ref=e77] [cursor=pointer]
+            - note "Privacy notice" [ref=e81]:
+                - paragraph [ref=e85]:
+                    - strong [ref=e86]: Keep sensitive operational information out of your tasks.
+                    - text: That means grid details, control-system information and customer consumption data. This app is for everyday to-dos.
+                    - button "Read what to keep out" [ref=e87]
+            - generic [ref=e88]:
+                - complementary [ref=e89]:
+                    - generic [ref=e90]:
+                        - text: Search the guide
+                        - searchbox "Search the guide" [ref=e92]
+                    - navigation "Guide contents" [ref=e93]:
+                        - heading "Contents" [level=2] [ref=e94]
+                        - list [ref=e95]:
+                            - listitem [ref=e96]:
+                                - button "01 Create your account" [ref=e97]:
+                                    - generic [ref=e98]: "01"
+                                    - generic [ref=e99]: Create your account
+                            - listitem [ref=e100]:
+                                - button "02 Log in and log out" [ref=e101]:
+                                    - generic [ref=e102]: "02"
+                                    - generic [ref=e103]: Log in and log out
+                            - listitem [ref=e104]:
+                                - button "03 Add a task" [ref=e105]:
+                                    - generic [ref=e106]: "03"
+                                    - generic [ref=e107]: Add a task
+                            - listitem [ref=e108]:
+                                - button "04 Edit, finish or delete a task" [ref=e109]:
+                                    - generic [ref=e110]: "04"
+                                    - generic [ref=e111]: Edit, finish or delete a task
+                            - listitem [ref=e112]:
+                                - button "05 Filter and sort your list" [ref=e113]:
+                                    - generic [ref=e114]: "05"
+                                    - generic [ref=e115]: Filter and sort your list
+                            - listitem [ref=e116]:
+                                - button "06 Phone or computer" [ref=e117]:
+                                    - generic [ref=e118]: "06"
+                                    - generic [ref=e119]: Phone or computer
+                            - listitem [ref=e120]:
+                                - button "07 Your list is private" [ref=e121]:
+                                    - generic [ref=e122]: "07"
+                                    - generic [ref=e123]: Your list is private
+                            - listitem [ref=e124]:
+                                - button "08 What to keep out of tasks" [ref=e125]:
+                                    - generic [ref=e126]: "08"
+                                    - generic [ref=e127]: What to keep out of tasks
+                - generic [ref=e128]:
+                    - region "Create your account" [ref=e129]:
+                        - generic [ref=e130]:
+                            - generic [ref=e131]: "01"
+                            - heading "Create your account" [level=2] [ref=e132]
+                        - paragraph [ref=e133]: You need an account so your task list belongs to you and nobody else.
+                        - list [ref=e134]:
+                            - listitem [ref=e135]:
+                                - generic [ref=e136]: "1."
+                                - generic [ref=e137]: Open Sign up and enter your email address.
+                            - listitem [ref=e138]:
+                                - generic [ref=e139]: "2."
+                                - generic [ref=e140]: Choose a password. It cannot be empty.
+                            - listitem [ref=e141]:
+                                - generic [ref=e142]: "3."
+                                - generic [ref=e143]: Select Create account. You land on your task list, which starts empty.
+                            - listitem [ref=e144]:
+                                - generic [ref=e145]: "4."
+                                - generic [ref=e146]: If the email is already registered, sign-up is refused and no second account is made. Log in instead.
+                        - button "Go to sign up" [ref=e147] [cursor=pointer]
+                    - region "Log in and log out" [ref=e150]:
+                        - generic [ref=e151]:
+                            - generic [ref=e152]: "02"
+                            - heading "Log in and log out" [level=2] [ref=e153]
+                        - paragraph [ref=e154]: Log in with the same email and password. Log out when you are done on a shared device.
+                        - list [ref=e155]:
+                            - listitem [ref=e156]:
+                                - generic [ref=e157]: "1."
+                                - generic [ref=e158]: Open Log in, enter your email and password, then select Log in.
+                            - listitem [ref=e159]:
+                                - generic [ref=e160]: "2."
+                                - generic [ref=e161]: If either one is wrong, you see one general message. It never says which of the two was wrong.
+                            - listitem [ref=e162]:
+                                - generic [ref=e163]: "3."
+                                - generic [ref=e164]: Choose Log out from the app menu to end your session. Opening the task list afterwards sends you back to Log in.
+                            - listitem [ref=e165]:
+                                - generic [ref=e166]: "4."
+                                - generic [ref=e167]: If you stay inactive for too long, your session expires. Log in again to see your tasks.
+                        - button "Go to log in" [ref=e168] [cursor=pointer]
+                    - region "Add a task" [ref=e171]:
+                        - generic [ref=e172]:
+                            - generic [ref=e173]: "03"
+                            - heading "Add a task" [level=2] [ref=e174]
+                        - paragraph [ref=e175]: A task needs a title. Notes and a due date are optional.
+                        - list [ref=e176]:
+                            - listitem [ref=e177]:
+                                - generic [ref=e178]: "1."
+                                - generic [ref=e179]: On your task list, select Add task.
+                            - listitem [ref=e180]:
+                                - generic [ref=e181]: "2."
+                                - generic [ref=e182]: Type a title. Without one, the task is not saved and the form asks for a title.
+                            - listitem [ref=e183]:
+                                - generic [ref=e184]: "3."
+                                - generic [ref=e185]: Add notes or pick a due date if you want them. Leave them blank if you do not.
+                            - listitem [ref=e186]:
+                                - generic [ref=e187]: "4."
+                                - generic [ref=e188]: Select Save task. It appears in your list as not done.
+                        - button "Open the task editor" [ref=e189] [cursor=pointer]
+                    - region "Edit, finish or delete a task" [ref=e192]:
+                        - generic [ref=e193]:
+                            - generic [ref=e194]: "04"
+                            - heading "Edit, finish or delete a task" [level=2] [ref=e195]
+                        - paragraph [ref=e196]: Everything you do to a task happens from your list.
+                        - list [ref=e197]:
+                            - listitem [ref=e198]:
+                                - generic [ref=e199]: "1."
+                                - generic [ref=e200]: "Edit: open a task, change the title, notes or due date, then select Save changes. Clear the due date to remove it. A task cannot be saved with an empty title."
+                            - listitem [ref=e201]:
+                                - generic [ref=e202]: "2."
+                                - generic [ref=e203]: "Finish: tick a task to mark it done. Done tasks are crossed out and labelled Done. Untick it to mark it not done again."
+                            - listitem [ref=e204]:
+                                - generic [ref=e205]: "3."
+                                - generic [ref=e206]: "Delete: choose Delete on a task, then confirm. The task is removed for good. Cancel at the prompt and nothing changes."
+                        - button "Open your task list" [ref=e207] [cursor=pointer]
+                    - region "Filter and sort your list" [ref=e210]:
+                        - generic [ref=e211]:
+                            - generic [ref=e212]: "05"
+                            - heading "Filter and sort your list" [level=2] [ref=e213]
+                        - paragraph [ref=e214]: Show only what matters, and see what is due soonest.
+                        - list [ref=e215]:
+                            - listitem [ref=e216]:
+                                - generic [ref=e217]: "1."
+                                - generic [ref=e218]: "Filter by status: All, Not done or Done. Choosing All shows every task again."
+                            - listitem [ref=e219]:
+                                - generic [ref=e220]: "2."
+                                - generic [ref=e221]: Sort by due date, earliest first or latest first.
+                            - listitem [ref=e222]:
+                                - generic [ref=e223]: "3."
+                                - generic [ref=e224]: Tasks with no due date stay together at the end, in either direction.
+                            - listitem [ref=e225]:
+                                - generic [ref=e226]: "4."
+                                - generic [ref=e227]: Your filter stays on when you change the sort. The sort applies inside the filtered results.
+                        - generic [ref=e228]:
+                            - generic [ref=e229]:
+                                - generic [ref=e230]:
+                                    - heading "Try it on sample tasks" [level=3] [ref=e231]
+                                    - paragraph [ref=e232]: These six tasks are examples. Nothing here is saved.
+                                - generic [ref=e233]:
+                                    - group "Filter by status" [ref=e234]:
+                                        - button "All" [pressed] [ref=e235] [cursor=pointer]
+                                        - button "Not done" [ref=e236] [cursor=pointer]
+                                        - button "Done" [ref=e237] [cursor=pointer]
+                                    - group "Sort by due date" [ref=e238]:
+                                        - button "Earliest first" [pressed] [ref=e239] [cursor=pointer]
+                                        - button "Latest first" [ref=e240] [cursor=pointer]
+                            - list [ref=e241]:
+                                - listitem [ref=e242]:
+                                    - generic [ref=e243] [cursor=pointer]:
+                                        - checkbox "Send invoice to Halden Print" [checked] [ref=e244]
+                                        - generic [ref=e245]: Send invoice to Halden Print
+                                    - generic [ref=e246]: 18 Dec 2026
+                                    - generic [ref=e247]: Done
+                                - listitem [ref=e250]:
+                                    - generic [ref=e251] [cursor=pointer]:
+                                        - checkbox "Book boiler service" [ref=e252]
+                                        - generic [ref=e253]: Book boiler service
+                                    - generic [ref=e254]: 19 Dec 2026
+                                    - generic [ref=e255]: Not done
+                                - listitem [ref=e259]:
+                                    - generic [ref=e260] [cursor=pointer]:
+                                        - checkbox "Renew passport photos" [ref=e261]
+                                        - generic [ref=e262]: Renew passport photos
+                                    - generic [ref=e263]: 21 Dec 2026
+                                    - generic [ref=e264]: Not done
+                                - listitem [ref=e268]:
+                                    - generic [ref=e269] [cursor=pointer]:
+                                        - checkbox "Order printer toner" [checked] [ref=e270]
+                                        - generic [ref=e271]: Order printer toner
+                                    - generic [ref=e272]: 04 Jan 2027
+                                    - generic [ref=e273]: Done
+                                - listitem [ref=e276]:
+                                    - generic [ref=e277] [cursor=pointer]:
+                                        - checkbox "Read the lease renewal" [ref=e278]
+                                        - generic [ref=e279]: Read the lease renewal
+                                    - generic [ref=e280]: No due date
+                                    - generic [ref=e281]: Not done
+                                - listitem [ref=e285]:
+                                    - generic [ref=e286] [cursor=pointer]:
+                                        - checkbox "Plan the January team lunch" [checked] [ref=e287]
+                                        - generic [ref=e288]: Plan the January team lunch
+                                    - generic [ref=e289]: No due date
+                                    - generic [ref=e290]: Done
+                    - region "Phone or computer" [ref=e293]:
+                        - generic [ref=e294]:
+                            - generic [ref=e295]: "06"
+                            - heading "Phone or computer" [level=2] [ref=e296]
+                        - paragraph [ref=e297]: The app is a website. It works in a current desktop or mobile browser.
+                        - list [ref=e298]:
+                            - listitem [ref=e299]:
+                                - generic [ref=e300]: "1."
+                                - generic [ref=e301]: Sign up, log in and manage tasks on either one. Nothing needs sideways scrolling.
+                            - listitem [ref=e302]:
+                                - generic [ref=e303]: "2."
+                                - generic [ref=e304]: On a narrow screen the layout stacks into one column and controls are sized for a thumb.
+                            - listitem [ref=e305]:
+                                - generic [ref=e306]: "3."
+                                - generic [ref=e307]: There is no offline mode. You need a connection, and all traffic is sent over HTTPS.
+                    - region "Your list is private" [ref=e308]:
+                        - generic [ref=e309]:
+                            - generic [ref=e310]: "07"
+                            - heading "Your list is private" [level=2] [ref=e311]
+                        - paragraph [ref=e312]: Each list belongs to one person. This version has no sharing at all.
+                        - list [ref=e313]:
+                            - listitem [ref=e314]:
+                                - generic [ref=e315]: "1."
+                                - generic [ref=e316]: You see only tasks you created. Other people's tasks never show up in your list.
+                            - listitem [ref=e317]:
+                                - generic [ref=e318]: "2."
+                                - generic [ref=e319]: A task has no share button and no assign option, and neither does the list.
+                            - listitem [ref=e320]:
+                                - generic [ref=e321]: "3."
+                                - generic [ref=e322]: If someone else's task address is opened from your account, the request is refused and their task stays as it was.
+                        - paragraph [ref=e323]: One list. One owner. No sharing.
+                    - region "What to keep out of tasks" [ref=e327]:
+                        - generic [ref=e328]:
+                            - generic [ref=e329]: "08"
+                            - heading "What to keep out of tasks" [level=2] [ref=e330]
+                        - paragraph [ref=e331]: This is a general-purpose to-do app. It was not built to hold operational data.
+                        - list [ref=e332]:
+                            - listitem [ref=e333]:
+                                - generic [ref=e334]: "1."
+                                - generic [ref=e335]: Do not enter sensitive operational information in a title or in notes.
+                            - listitem [ref=e336]:
+                                - generic [ref=e337]: "2."
+                                - generic [ref=e338]: That includes grid or network details, control-system information and customer consumption data.
+                            - listitem [ref=e339]:
+                                - generic [ref=e340]: "3."
+                                - generic [ref=e341]: Write the reminder, not the detail. "Check the Thursday maintenance window" is fine. Switching steps or meter readings are not.
+                            - listitem [ref=e342]:
+                                - generic [ref=e343]: "4."
+                                - generic [ref=e344]: Questions about what is allowed go to your organisation's security or compliance team.

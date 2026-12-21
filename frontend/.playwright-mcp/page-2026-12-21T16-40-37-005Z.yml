@@ -1,0 +1,97 @@
+- generic [ref=f3e3]:
+    - complementary [ref=f3e4]:
+        - paragraph [ref=f3e5]: To-do
+        - navigation [ref=f3e6]:
+            - link "Task list" [ref=f3e7] [cursor=pointer]:
+                - /url: /tasks
+            - link "Task editor" [ref=f3e8] [cursor=pointer]:
+                - /url: ""
+            - link "User guide" [ref=f3e9] [cursor=pointer]:
+                - /url: /user-guide
+    - main [ref=f3e10]:
+        - generic [ref=f3e11]:
+            - button "Back to task list" [ref=f3e12]
+            - generic [ref=f3e15]:
+                - generic [ref=f3e16]:
+                    - heading "New task." [level=1] [ref=f3e17]
+                    - paragraph [ref=f3e18]: A title is all it takes. Notes and a due date are optional, and you can add them later.
+                - generic [ref=f3e19]:
+                    - term [ref=f3e20]: ID
+                    - definition [ref=f3e21]: Assigned on save
+                    - term [ref=f3e22]: Created
+                    - definition [ref=f3e23]: Not saved yet
+                    - term [ref=f3e24]: Updated
+                    - definition [ref=f3e25]: Not saved yet
+            - generic [ref=f3e26]:
+                - main [ref=f3e27]:
+                    - region "Task details" [ref=f3e28]:
+                        - heading "Task details" [level=2] [ref=f3e29]
+                        - generic [ref=f3e30]:
+                            - paragraph [ref=f3e31]: Do not enter sensitive operational, grid or customer consumption information in tasks.
+                            - generic [ref=f3e32]:
+                                - generic [ref=f3e33]: 01 Title (required)
+                                - paragraph [ref=f3e34]: What needs doing, in a few words.
+                                - textbox "Title (required)" [ref=f3e35]
+                            - generic [ref=f3e36]:
+                                - generic [ref=f3e37]: 02 Notes (optional)
+                                - paragraph [ref=f3e38]: Anything you want to remember when you open this task.
+                                - textbox "Notes (optional)" [ref=f3e39]
+                            - generic [ref=f3e40]:
+                                - generic [ref=f3e41]: 03 Due date (optional)
+                                - paragraph [ref=f3e42]: Tasks with no date sit at the end of your list.
+                                - generic [ref=f3e43]:
+                                    - textbox "Due date (optional)" [ref=f3e44]
+                                    - button "Clear date" [disabled]
+                                - paragraph [ref=f3e45]: Will be saved with no due date
+                            - complementary "Before you save" [ref=f3e49]:
+                                - heading "Before you save" [level=3] [ref=f3e50]
+                                - paragraph [ref=f3e54]: This is a general-purpose list. Do not enter sensitive operational, grid or customer consumption information in a title or in notes.
+                                - button "Read what to keep out of tasks" [ref=f3e55]
+                            - generic [ref=f3e56]:
+                                - button "Cancel" [ref=f3e57]
+                                - button "Add task" [ref=f3e58] [cursor=pointer]
+                - complementary "Your tasks" [ref=f3e61]:
+                    - generic [ref=f3e62]:
+                        - generic [ref=f3e63]:
+                            - heading "Your tasks" [level=2] [ref=f3e64]
+                            - button "New" [pressed] [ref=f3e65]
+                        - list [ref=f3e68]:
+                            - listitem [ref=f3e69]:
+                                - button "Pick up parcel from locker 17 Dec 2026 Done" [ref=f3e70] [cursor=pointer]:
+                                    - generic [ref=f3e71]: Pick up parcel from locker
+                                    - generic [ref=f3e72]:
+                                        - generic [ref=f3e73]: 17 Dec 2026
+                                        - generic [ref=f3e74]: Done
+                            - listitem [ref=f3e75]:
+                                - button "Send year-end timesheet 19 Dec 2026 Not done" [ref=f3e76] [cursor=pointer]:
+                                    - generic [ref=f3e77]: Send year-end timesheet
+                                    - generic [ref=f3e78]:
+                                        - generic [ref=f3e79]: 19 Dec 2026
+                                        - generic [ref=f3e80]: Not done
+                            - listitem [ref=f3e81]:
+                                - button "Renew car registration 21 Dec 2026 Not done" [ref=f3e82] [cursor=pointer]:
+                                    - generic [ref=f3e83]: Renew car registration
+                                    - generic [ref=f3e84]:
+                                        - generic [ref=f3e85]: 21 Dec 2026
+                                        - generic [ref=f3e86]: Not done
+                            - listitem [ref=f3e87]:
+                                - button "Call Mum about Christmas plans 23 Dec 2026 Not done" [ref=f3e88] [cursor=pointer]:
+                                    - generic [ref=f3e89]: Call Mum about Christmas plans
+                                    - generic [ref=f3e90]:
+                                        - generic [ref=f3e91]: 23 Dec 2026
+                                        - generic [ref=f3e92]: Not done
+                            - listitem [ref=f3e93]:
+                                - button "Draft talk outline for the January meetup 08 Jan 2027 Not done" [ref=f3e94] [cursor=pointer]:
+                                    - generic [ref=f3e95]: Draft talk outline for the January meetup
+                                    - generic [ref=f3e96]:
+                                        - generic [ref=f3e97]: 08 Jan 2027
+                                        - generic [ref=f3e98]: Not done
+                            - listitem [ref=f3e99]:
+                                - button "Book dentist for January No due date Not done" [ref=f3e100] [cursor=pointer]:
+                                    - generic [ref=f3e101]: Book dentist for January
+                                    - generic [ref=f3e102]:
+                                        - generic [ref=f3e103]: No due date
+                                        - generic [ref=f3e104]: Not done
+                    - generic [ref=f3e105]:
+                        - heading "Private to you" [level=2] [ref=f3e106]
+                        - paragraph [ref=f3e107]: "Only your account can open, edit or save these tasks. Tasks stay on your own list: they are never shared and never assigned to anyone else."

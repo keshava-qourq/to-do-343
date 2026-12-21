@@ -1,9 +1,8 @@
-"""Sign-in: an email and a password in, a bearer token out.
+"""Sessions and users: password hashing, bearer tokens and the signed-in user dependency.
 
-Part of the scaffold's test kit, so the seed script, the signed-in test client and the
-smoke check have a real login from the first commit. The frontend and the API are on
-different origins once deployed, so the token travels in the response body and comes back
-as `Authorization: Bearer <token>`, never as a cookie.
+The routes (login, logout, me, signup) live in app/routers/auth.py. The frontend and the API
+are on different origins once deployed, so the token travels in the response body and comes
+back as `Authorization: Bearer <token>`, never as a cookie.
 
 JWT_SECRET_KEY signs the tokens. Without it (local runs, tests) a random key is made per
 process, so tokens stop working on restart: fine anywhere except a deployed app, where the
@@ -13,18 +12,19 @@ platform always sets it.
 import os
 import secrets
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated
 from uuid import uuid4
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api_model import ApiModel
 from app.database import get_db
+from app.errors import NOT_AUTHENTICATED, ApiException
 from app.models import User, UserSession
 
 ADMIN_ROLE = "admin"
@@ -33,30 +33,7 @@ TOKEN_LIFETIME = timedelta(hours=12)
 
 _ALGORITHM = "HS256"
 _SECRET = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
-_bearer = HTTPBearer(auto_error=False)
-# The users table may come from the approved data model, so its key is read, not assumed:
-# an integer key is made by the database, a text key here.
-_KEY_COLUMN = User.__mapper__.primary_key[0]
-_KEY = User.__mapper__.get_property_by_column(_KEY_COLUMN).key
-
-router = APIRouter(prefix="/auth", tags=["Auth"])
-
-
-class LoginRequest(ApiModel):
-    email: str
-    password: str
-
-
-class LoginResponse(ApiModel):
-    # "token", not "access_token": one word reads the same in camelCase, and it is a name
-    # the platform's smoke check looks for.
-    token: str
-
-
-class CurrentUser(ApiModel):
-    id: str
-    email: str
-    role: str
+bearer = HTTPBearer(auto_error=False)
 
 
 def hash_password(password: str) -> str:
@@ -78,15 +55,13 @@ def ensure_user(session: Session, *, email: str, password: str, role: str) -> bo
     """Create the user unless one with this email exists. True when it was created."""
     if find_user(session, email) is not None:
         return False
-    values: dict[str, Any] = {
-        "email": email,
-        "password_hash": hash_password(password),
-        "role": role,
-    }
-    if _KEY_COLUMN.type.python_type is str:
-        values[_KEY] = str(uuid4())
-    session.add(User(**values))
-    session.flush()
+    try:
+        with session.begin_nested():
+            session.add(
+                User(id=str(uuid4()), email=email, password_hash=hash_password(password), role=role)
+            )
+    except IntegrityError:  # a concurrent request made the same email first
+        return False
     return True
 
 
@@ -99,11 +74,11 @@ def session_lifetime() -> timedelta:
 def issue_token(db: Session, user: User) -> str:
     now = datetime.now(UTC)
     sid = str(uuid4())
-    db.add(UserSession(id=sid, user_id=str(getattr(user, _KEY)), last_active_at=now))
+    db.add(UserSession(id=sid, user_id=user.id, last_active_at=now))
     db.flush()
     claims = {
         "sid": sid,
-        "sub": str(getattr(user, _KEY)),
+        "sub": user.id,
         "role": user.role,
         "iat": now,
         "exp": now + TOKEN_LIFETIME,
@@ -111,16 +86,12 @@ def issue_token(db: Session, user: User) -> str:
     return jwt.encode(claims, _SECRET, algorithm=_ALGORITHM)
 
 
-def _refused() -> HTTPException:
-    return HTTPException(
-        status.HTTP_401_UNAUTHORIZED,
-        "Sign in first.",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+def _refused() -> ApiException:
+    return ApiException(NOT_AUTHENTICATED, headers={"WWW-Authenticate": "Bearer"})
 
 
 def current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     session: Annotated[Session, Depends(get_db)],
 ) -> User:
     """The signed-in user. Add `Depends(current_user)` to any route that needs one."""
@@ -128,9 +99,9 @@ def current_user(
         raise _refused()
     try:
         claims = jwt.decode(credentials.credentials, _SECRET, algorithms=[_ALGORITHM])
-        key = _KEY_COLUMN.type.python_type(claims["sub"])
+        key = str(claims["sub"])
         sid = str(claims["sid"])
-    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
+    except (jwt.PyJWTError, KeyError):
         raise _refused() from None
     record = session.get(UserSession, sid)
     now = datetime.now(UTC)
@@ -154,18 +125,3 @@ def end_session(db: Session, token: str) -> None:
     if record is not None:
         record.revoked = True
         db.commit()
-
-
-@router.post("/login")
-def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> LoginResponse:
-    user = find_user(session, body.email.strip())
-    if user is None or not verify_password(body.password, user.password_hash or ""):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password.")
-    token = issue_token(session, user)
-    session.commit()
-    return LoginResponse(token=token)
-
-
-@router.get("/me")
-def me(user: Annotated[User, Depends(current_user)]) -> CurrentUser:
-    return CurrentUser(id=str(getattr(user, _KEY)), email=user.email, role=user.role)

@@ -1,0 +1,22 @@
+- generic [ref=e61]:
+    - banner [ref=e62]:
+        - paragraph [ref=e63]: To-do
+        - paragraph [ref=e64]: Vol. 01 — Issue 10 — 2026
+    - generic [ref=e65]:
+        - heading "Sign up." [level=1] [ref=e66]
+        - main [ref=e67]:
+            - generic [ref=e68]:
+                - generic [ref=e69]:
+                    - generic [ref=e70]: 01 / Email
+                    - textbox "01 / Email" [invalid] [ref=e71]: erin-at-example.com
+                    - alert [ref=e81]: Enter a valid email address.
+                - generic [ref=e72]:
+                    - generic [ref=e73]: 02 / Password
+                    - textbox "02 / Password" [ref=e74]: CorrectHorse9!
+                - button "Enter →" [active] [ref=e75]
+            - paragraph [ref=e76]:
+                - text: Have an account?
+                - button "Log in" [ref=e77]
+    - contentinfo [ref=e78]:
+        - generic [ref=e79]: © To-do
+        - generic [ref=e80]: Privacy · Terms · Help
