@@ -27,7 +27,6 @@ def test_tc072_signup_and_login_on_app_started_from_guide(client: TestClient) ->
     assert login.status_code == 200, login.text
     login_body = login.json()
     assert login_body["token"]
-    assert login_body["user"]["email"] == email
 
     me2 = client.get("/auth/me", headers=_bearer(login_body["token"]))
     assert me2.status_code == 200, me2.text
@@ -64,4 +63,6 @@ def test_tc075_guide_example_works_with_readers_own_password(client: TestClient)
     assert login.status_code == 200, login.text
     login_body = login.json()
     assert login_body["token"]
-    assert login_body["user"]["email"] == email
+    me = client.get("/auth/me", headers=_bearer(login_body["token"]))
+    assert me.status_code == 200, me.text
+    assert me.json()["email"] == email
