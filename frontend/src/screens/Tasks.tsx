@@ -50,11 +50,14 @@ function TaskList({ onLogout }) {
   React.useEffect(() => {
     let live = true;
     api
-      .GET("/tasks")
+      .GET("/tasks", { params: { query: { order: dir } } })
       .then(({ data, error }) => {
         if (!live) return;
         if (error || !data) setLoadError(true);
-        else setTasks(data.map((t) => ({ ...t, is_done: t.done, due_date: t.due_date || "" })));
+        else {
+          setLoadError(false);
+          setTasks(data.map((t) => ({ ...t, is_done: t.done, due_date: t.due_date || "" })));
+        }
         setLoading(false);
       })
       .catch(() => {
@@ -65,7 +68,7 @@ function TaskList({ onLogout }) {
     return () => {
       live = false;
     };
-  }, []);
+  }, [dir]);
   React.useEffect(() => {
     if (pending && cancelRef.current) cancelRef.current.focus();
   }, [pending]);
@@ -79,12 +82,7 @@ function TaskList({ onLogout }) {
   const filtered = tasks.filter(
     (t) => filter === "all" || (filter === "done" ? t.is_done : !t.is_done),
   );
-  const sign = dir === "asc" ? 1 : -1;
-  const dated = filtered
-    .filter((t) => t.due_date)
-    .sort((a, b) => sign * (a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : 0));
-  const undated = filtered.filter((t) => !t.due_date);
-  const shown = dated.concat(undated);
+  const shown = filtered;
 
   const toggle = async (t) => {
     const next = !t.is_done;

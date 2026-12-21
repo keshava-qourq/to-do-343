@@ -136,6 +136,40 @@ describe("Tasks", () => {
     expect(screen.getByText("Renew car insurance")).toBeTruthy();
   });
 
+  it("[AC-030] [AC-031] [AC-032] [AC-033] changing the sort requests the order and keeps the filter", async () => {
+    window.localStorage.setItem("session_token", "good");
+    const asc = [
+      { id: "a", title: "Early", notes: null, due_date: "2026-12-22", done: false },
+      { id: "b", title: "Late", notes: null, due_date: "2026-12-30", done: false },
+      { id: "c", title: "Undated", notes: null, due_date: null, done: false },
+      { id: "d", title: "Finished", notes: null, due_date: "2026-12-23", done: true },
+    ];
+    const desc = [asc[1], asc[0], asc[3], asc[2]];
+    get.mockImplementation(
+      async (path: string, opts?: { params?: { query?: { order?: string } } }) =>
+        path === "/tasks"
+          ? { data: opts?.params?.query?.order === "desc" ? desc : asc, response: { status: 200 } }
+          : { data: { email: "a@b.co" }, response: { status: 200 } },
+    );
+    renderScreen();
+    const user = userEvent.setup();
+    await screen.findByText("Early");
+    expect(get).toHaveBeenCalledWith("/tasks", { params: { query: { order: "asc" } } });
+    await user.click(screen.getByRole("button", { name: /Not done/ }));
+    await user.selectOptions(screen.getByLabelText("Sort by due date"), "desc");
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith("/tasks", { params: { query: { order: "desc" } } }),
+    );
+    await waitFor(() => {
+      const titles = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
+      expect(titles).toHaveLength(3);
+      expect(titles[0]).toContain("Late");
+      expect(titles[1]).toContain("Early");
+      expect(titles[2]).toContain("Undated");
+    });
+    expect(screen.queryByText("Finished")).toBeNull();
+  });
+
   it("[AC-006] log out ends the session and returns to login", async () => {
     window.localStorage.setItem("session_token", "good");
     mockGets(TASKS);
