@@ -30,7 +30,17 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> _Clock:
     real_time = time.time
     real_datetime = dt.datetime
 
-    class _Shifted(real_datetime):  # type: ignore[misc]
+    class _Meta(type):
+        """Make isinstance(x, shifted) true for every real datetime, so jwt still
+        converts the expiry datetimes the app made with the real class."""
+
+        def __instancecheck__(cls, obj):  # type: ignore[no-untyped-def]
+            return isinstance(obj, real_datetime)
+
+        def __subclasscheck__(cls, sub):  # type: ignore[no-untyped-def]
+            return issubclass(sub, real_datetime)
+
+    class _Shifted(real_datetime, metaclass=_Meta):  # type: ignore[misc]
         @classmethod
         def now(cls, tz=None):  # type: ignore[no-untyped-def]
             return real_datetime.now(tz) + dt.timedelta(seconds=fake.offset)

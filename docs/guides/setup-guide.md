@@ -41,7 +41,7 @@ cd frontend && npm install && cd ..
    | `BOOTSTRAP_ADMIN_PASSWORD` | optional: `<admin-password>` for that administrator |
 
    | `SESSION_INACTIVITY_SECONDS` | optional: seconds of inactivity before a session ends (default 1800) |
-   | `ENFORCE_HTTPS` | optional: `true` redirects plain HTTP to HTTPS, honours the proxy's `X-Forwarded-Proto` header and sends HSTS. Set it on every deployed app (default `false`, for local runs) |
+   | `ENFORCE_HTTPS` | on by default: plain HTTP is redirected to HTTPS, the proxy's `X-Forwarded-Proto` header is honoured and HSTS is sent. Set `false` only for a local run over `http://localhost` |
 
 3. Export the settings in your shell (for example `set -a; . ./.env; set +a`).
 

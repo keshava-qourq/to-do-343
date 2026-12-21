@@ -90,9 +90,9 @@ app.add_middleware(
 async def enforce_https(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
-    """With ENFORCE_HTTPS=true: redirect plain HTTP to https, trusting the proxy's
+    """Unless ENFORCE_HTTPS=false (local runs): redirect plain HTTP to https, trusting the proxy's
     X-Forwarded-Proto header, and send HSTS on every https answer."""
-    if os.getenv("ENFORCE_HTTPS", "false").strip().lower() != "true":
+    if os.getenv("ENFORCE_HTTPS", "true").strip().lower() == "false":
         return await call_next(request)
     proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
     if proto != "https" and request.url.path != "/health":

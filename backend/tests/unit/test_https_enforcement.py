@@ -19,8 +19,8 @@ def test_ac010_forwarded_https_is_served_with_hsts(monkeypatch):
     assert "max-age" in r.headers["Strict-Transport-Security"]
 
 
-def test_ac010_enforcement_is_off_by_default(monkeypatch):
-    monkeypatch.delenv("ENFORCE_HTTPS", raising=False)
+def test_ac010_enforcement_can_be_switched_off(monkeypatch):
+    monkeypatch.setenv("ENFORCE_HTTPS", "false")
     r = TestClient(app).get("/openapi.json", follow_redirects=False)
     assert r.status_code == 200
     assert "Strict-Transport-Security" not in r.headers
