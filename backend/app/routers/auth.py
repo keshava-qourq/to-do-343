@@ -10,13 +10,14 @@ from sqlalchemy.orm import Session
 
 from app.auth import (
     _KEY,
-    REVOKED_TOKENS,
     USER_ROLE,
     _bearer,
     current_user,
+    end_session,
     ensure_user,
     find_user,
     issue_token,
+    verify_password,
 )
 from app.database import get_db
 from app.errors import EMAIL_ALREADY_REGISTERED, INVALID_CREDENTIALS, NOT_AUTHENTICATED
@@ -50,7 +51,15 @@ _NOT_IMPLEMENTED = HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "Not implement
 )
 def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> Any:
     """Log in with email and password. Every failure returns the same generic 401."""
-    raise _NOT_IMPLEMENTED
+    user = find_user(session, body.email.strip())
+    if user is None or not verify_password(body.password, user.password_hash or ""):
+        return JSONResponse(
+            status_code=INVALID_CREDENTIALS.status,
+            content={"code": INVALID_CREDENTIALS.code, "message": INVALID_CREDENTIALS.message},
+        )
+    token = issue_token(session, user)
+    session.commit()
+    return LoginResponse(token=token)
 
 
 @router.post(
@@ -66,10 +75,11 @@ def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> A
 def logout(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     user: Annotated[User, Depends(current_user)],
+    session: Annotated[Session, Depends(get_db)],
 ) -> None:
     """Revoke the current session on the server."""
     if credentials is not None:
-        REVOKED_TOKENS.add(credentials.credentials)
+        end_session(session, credentials.credentials)
 
 
 @router.get(
@@ -82,9 +92,9 @@ def logout(
         },
     },
 )
-def me(session: Annotated[Session, Depends(get_db)]) -> Any:
+def me(user: Annotated[User, Depends(current_user)]) -> Any:
     """Return the signed-in user."""
-    raise _NOT_IMPLEMENTED
+    return UserRead(id=str(getattr(user, _KEY)), email=user.email, role=user.role)
 
 
 def _field_error(field: str, message: str) -> dict[str, Any]:
@@ -123,7 +133,9 @@ def signup(body: SignupRequest, session: Annotated[Session, Depends(get_db)]) ->
     session.commit()
     user = find_user(session, email)
     assert user is not None
+    token = issue_token(session, user)
+    session.commit()
     return SignupResponse(
-        token=issue_token(user),
+        token=token,
         user=UserRead(id=str(getattr(user, _KEY)), email=user.email, role=user.role),
     )

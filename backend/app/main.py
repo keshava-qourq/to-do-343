@@ -7,12 +7,13 @@ OpenAPI document and passes its tests before a single handler is implemented.
 """
 
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from sqlalchemy import inspect
 
 from app import auth
@@ -83,6 +84,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def enforce_https(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Unless ENFORCE_HTTPS=false (local runs): redirect plain HTTP to https, trusting the proxy's
+    X-Forwarded-Proto header, and send HSTS on every https answer."""
+    if os.getenv("ENFORCE_HTTPS", "true").strip().lower() == "false":
+        return await call_next(request)
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+    if proto != "https" and request.url.path != "/health":
+        return RedirectResponse(str(request.url.replace(scheme="https")), status_code=307)
+    response = await call_next(request)
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
 app.include_router(auth.router)
 app.include_router(auth_signup.router)
 app.include_router(tasks_router.router)

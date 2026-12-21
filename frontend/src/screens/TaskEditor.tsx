@@ -527,7 +527,6 @@ export default function Screen() {
                     boxShadow: "6px 6px 0 " + ink,
                     opacity: saving ? 0.7 : 1,
                     cursor: saving ? "wait" : "pointer",
-                    whiteSpace: "nowrap",
                   }}
                 >
                   {saving ? (

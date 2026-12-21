@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.api_model import ApiModel
 from app.database import get_db
-from app.models import User
+from app.models import User, UserSession
 
 ADMIN_ROLE = "admin"
 USER_ROLE = "user"
@@ -38,10 +38,6 @@ _bearer = HTTPBearer(auto_error=False)
 # an integer key is made by the database, a text key here.
 _KEY_COLUMN = User.__mapper__.primary_key[0]
 _KEY = User.__mapper__.get_property_by_column(_KEY_COLUMN).key
-
-# Tokens ended by a logout. Kept in memory: they also stop working on restart only if the
-# signing key changes, so a multi-process deployment needs a shared store instead.
-REVOKED_TOKENS: set[str] = set()
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -94,9 +90,19 @@ def ensure_user(session: Session, *, email: str, password: str, role: str) -> bo
     return True
 
 
-def issue_token(user: User) -> str:
+def session_lifetime() -> timedelta:
+    """Inactivity allowed before a session ends (SESSION_LIFETIME_SECONDS, default 30 min)."""
+    seconds = os.getenv("SESSION_LIFETIME_SECONDS") or os.getenv("SESSION_INACTIVITY_SECONDS")
+    return timedelta(seconds=int(seconds or "1800"))
+
+
+def issue_token(db: Session, user: User) -> str:
     now = datetime.now(UTC)
+    sid = str(uuid4())
+    db.add(UserSession(id=sid, user_id=str(getattr(user, _KEY)), last_active_at=now))
+    db.flush()
     claims = {
+        "sid": sid,
         "sub": str(getattr(user, _KEY)),
         "role": user.role,
         "iat": now,
@@ -118,17 +124,36 @@ def current_user(
     session: Annotated[Session, Depends(get_db)],
 ) -> User:
     """The signed-in user. Add `Depends(current_user)` to any route that needs one."""
-    if credentials is None or credentials.credentials in REVOKED_TOKENS:
+    if credentials is None:
         raise _refused()
     try:
         claims = jwt.decode(credentials.credentials, _SECRET, algorithms=[_ALGORITHM])
         key = _KEY_COLUMN.type.python_type(claims["sub"])
+        sid = str(claims["sid"])
     except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         raise _refused() from None
+    record = session.get(UserSession, sid)
+    now = datetime.now(UTC)
+    if record is None or record.revoked or now - record.last_active_at > session_lifetime():
+        raise _refused()
     user = session.get(User, key)
     if user is None:
         raise _refused()
+    record.last_active_at = now
+    session.commit()
     return user
+
+
+def end_session(db: Session, token: str) -> None:
+    """End the session a token belongs to, at once."""
+    try:
+        sid = str(jwt.decode(token, _SECRET, algorithms=[_ALGORITHM])["sid"])
+    except (jwt.PyJWTError, KeyError):
+        return
+    record = db.get(UserSession, sid)
+    if record is not None:
+        record.revoked = True
+        db.commit()
 
 
 @router.post("/login")
@@ -136,7 +161,9 @@ def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> L
     user = find_user(session, body.email.strip())
     if user is None or not verify_password(body.password, user.password_hash or ""):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password.")
-    return LoginResponse(token=issue_token(user))
+    token = issue_token(session, user)
+    session.commit()
+    return LoginResponse(token=token)
 
 
 @router.get("/me")

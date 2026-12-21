@@ -73,20 +73,20 @@ export default function Screen() {
 
   return (
     <div
-      className="flex min-h-screen flex-col px-12 py-8"
+      className="flex min-h-screen flex-col px-4 py-6 sm:px-12 sm:py-8"
       style={{ color: brand.primaryColor, fontFamily: brand.fontBody }}
     >
       <header
-        className="flex items-center justify-between pb-4"
+        className="flex flex-wrap items-center justify-between gap-2 pb-4"
         style={{ borderBottom: thick, fontFamily: MONO }}
       >
         <p className="text-sm font-bold uppercase tracking-[0.25em]">{PRODUCT}</p>
         <p className="text-xs uppercase">Vol. 01 — Issue 10 — 2026</p>
       </header>
 
-      <div className="grid flex-1 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-center gap-14 py-10">
+      <div className="grid flex-1 grid-cols-1 items-center gap-8 py-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-14 md:py-10">
         <h1
-          className="text-[120px] font-bold leading-[0.85] tracking-tight"
+          className="break-words text-[48px] font-bold md:text-[88px] lg:text-[120px] leading-[0.85] tracking-tight"
           style={{ fontFamily: brand.fontHeading }}
         >
           {SCREEN}
@@ -94,7 +94,7 @@ export default function Screen() {
         </h1>
 
         <main
-          className="p-8"
+          className="min-w-0 p-4 sm:p-8"
           style={{
             border: thick,
             boxShadow: hard,

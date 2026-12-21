@@ -23,6 +23,18 @@ describe("TaskEditor", () => {
     patch.mockReset();
   });
 
+  it("[AC-013] offers no share or assign action while adding or editing", async () => {
+    renderScreen();
+    const none = () => {
+      expect(screen.queryAllByRole("button", { name: /share|assign|invite/i })).toHaveLength(0);
+      expect(screen.queryAllByRole("link", { name: /share|assign|invite/i })).toHaveLength(0);
+      expect(screen.queryAllByLabelText(/share|assign|invite/i)).toHaveLength(0);
+    };
+    none();
+    await userEvent.setup().click(screen.getByRole("button", { name: /Renew car registration/ }));
+    none();
+  });
+
   it("[AC-014] shows the sensitive information notice", () => {
     renderScreen();
     expect(
