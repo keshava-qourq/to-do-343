@@ -32,7 +32,7 @@ const relText = (s) => {
   return Math.abs(n) === 1 ? "1 day overdue" : Math.abs(n) + " days overdue";
 };
 
-function TaskList({ onLogout }) {
+function TaskList({ onLogout, onExpired }) {
   const navigate = useNavigate();
   const { Plus, Edit, Trash, Check, AlertCircle, Calendar, X, ArrowRight } = Icons;
   const [tasks, setTasks] = React.useState([]);
@@ -51,8 +51,12 @@ function TaskList({ onLogout }) {
     let live = true;
     api
       .GET("/tasks", { params: { query: { status: filter, order: dir } } })
-      .then(({ data, error }) => {
+      .then(({ data, error, response }) => {
         if (!live) return;
+        if (response?.status === 401) {
+          onExpired();
+          return;
+        }
         if (error || !data) setLoadError(true);
         else {
           setLoadError(false);
@@ -91,10 +95,14 @@ function TaskList({ onLogout }) {
     set(next);
     setMessage(next ? '"' + t.title + '" marked done.' : '"' + t.title + '" is back on your list.');
     try {
-      const { error } = await api.PATCH("/tasks/{task_id}", {
+      const { error, response } = await api.PATCH("/tasks/{task_id}", {
         params: { path: { task_id: t.id } },
         body: { is_done: next },
       });
+      if (response?.status === 401) {
+        onExpired();
+        return;
+      }
       if (error) throw new Error("update failed");
     } catch {
       set(t.is_done);
@@ -116,9 +124,13 @@ function TaskList({ onLogout }) {
   const confirmDelete = async () => {
     const t = pending;
     try {
-      const { error } = await api.DELETE("/tasks/{task_id}", {
+      const { error, response } = await api.DELETE("/tasks/{task_id}", {
         params: { path: { task_id: t.id } },
       });
+      if (response?.status === 401) {
+        onExpired();
+        return;
+      }
       if (error) throw new Error("delete failed");
       setTasks((list) => list.filter((x) => x.id !== t.id));
       setMessage('"' + t.title + '" deleted for good.');
@@ -663,5 +675,9 @@ export default function Screen() {
   };
 
   if (state !== "in") return null;
-  return <TaskList onLogout={logout} />;
+  const expired = () => {
+    clearSessionToken();
+    setState("out");
+  };
+  return <TaskList onLogout={logout} onExpired={expired} />;
 }

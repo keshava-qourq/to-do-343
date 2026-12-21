@@ -214,6 +214,19 @@ describe("Tasks", () => {
     expect(screen.queryByText("Finished")).toBeNull();
   });
 
+  it("[AC-008] an expired session answered 401 by the task list returns to login", async () => {
+    window.localStorage.setItem("session_token", "old");
+    get.mockImplementation(async (path: string) =>
+      path === "/tasks"
+        ? { error: { detail: "expired" }, response: { status: 401 } }
+        : { data: { email: "a@b.co" }, response: { status: 200 } },
+    );
+    renderScreen();
+    expect(await screen.findByText("login page")).toBeTruthy();
+    expect(screen.queryByText("Renew car insurance")).toBeNull();
+    expect(window.localStorage.getItem("session_token")).toBeNull();
+  });
+
   it("[AC-006] log out ends the session and returns to login", async () => {
     window.localStorage.setItem("session_token", "good");
     mockGets(TASKS);
