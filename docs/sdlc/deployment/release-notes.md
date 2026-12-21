@@ -3,6 +3,15 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## 8e0beb7d62e3 — 2026-12-21
+
+**Commit:** `8e0beb7`
+
+**Delivered:**
+- US-003: Session expiry and credential protection
+- US-005: No sharing or assignment
+- US-014: Use the app on desktop and mobile browsers
+
 ## 631597f25613 — 2026-12-21
 
 **Commit:** `631597f`
