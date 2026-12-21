@@ -93,7 +93,7 @@ export interface paths {
         };
         /**
          * List Tasks
-         * @description List the signed-in user's own tasks, oldest due date first, undated last.
+         * @description List the signed-in user's own tasks by due date, undated last.
          */
         get: operations["list_tasks_tasks_get"];
         put?: never;
@@ -426,7 +426,10 @@ export interface operations {
     };
     list_tasks_tasks_get: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "all" | "open" | "done";
+                order?: "asc" | "desc";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -449,6 +452,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
