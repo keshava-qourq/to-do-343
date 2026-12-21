@@ -333,6 +333,9 @@ export default function Screen() {
             Eight short parts: signing up, logging in, managing tasks, filtering and sorting. Your
             list stays yours, and it is not the place for operational secrets.
           </p>
+          <p data-notice="sensitive-info" className="mt-4 max-w-xl text-sm font-bold">
+            Do not enter sensitive operational, grid or customer consumption information in tasks.
+          </p>
         </div>
         <div className="space-y-4">
           <p

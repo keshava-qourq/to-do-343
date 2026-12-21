@@ -336,6 +336,10 @@ export default function Screen() {
             </h2>
 
             <form onSubmit={submit} noValidate className="space-y-8 p-6 sm:p-8">
+              <p data-notice="sensitive-info" className="text-sm">
+                Do not enter sensitive operational, grid or customer consumption information in
+                tasks.
+              </p>
               {message && (
                 <div
                   role="status"
