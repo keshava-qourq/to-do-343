@@ -39,8 +39,7 @@ cd frontend && npm install && cd ..
    | `DATABASE_URL` | `postgresql+psycopg://<db-user>:<db-password>@<db-host>:5432/<db-name>` |
    | `BOOTSTRAP_ADMIN_EMAIL` | optional: `<admin-email>` of a first administrator |
    | `BOOTSTRAP_ADMIN_PASSWORD` | optional: `<admin-password>` for that administrator |
-
-   | `SESSION_INACTIVITY_SECONDS` | optional: seconds of inactivity before a session ends (default 1800) |
+   | `SESSION_LIFETIME_SECONDS` | optional: seconds of inactivity before a session ends (default 1800) |
    | `ENFORCE_HTTPS` | on by default: plain HTTP is redirected to HTTPS, the proxy's `X-Forwarded-Proto` header is honoured and HSTS is sent. Set `false` only for a local run over `http://localhost` |
 
 3. Export the settings in your shell (for example `set -a; . ./.env; set +a`).

@@ -91,8 +91,9 @@ def ensure_user(session: Session, *, email: str, password: str, role: str) -> bo
 
 
 def session_lifetime() -> timedelta:
-    """Inactivity allowed before a session ends (SESSION_INACTIVITY_SECONDS, default 30 min)."""
-    return timedelta(seconds=int(os.getenv("SESSION_INACTIVITY_SECONDS", "1800")))
+    """Inactivity allowed before a session ends (SESSION_LIFETIME_SECONDS, default 30 min)."""
+    seconds = os.getenv("SESSION_LIFETIME_SECONDS") or os.getenv("SESSION_INACTIVITY_SECONDS")
+    return timedelta(seconds=int(seconds or "1800"))
 
 
 def issue_token(db: Session, user: User) -> str:
