@@ -32,6 +32,12 @@ describe("UserGuide", () => {
     expect(screen.getAllByText(/no sharing at all/i).length).toBeGreaterThan(0);
   });
 
+  it("[AC-013] offers no share or assign control", () => {
+    renderScreen();
+    expect(screen.queryAllByRole("button", { name: /share|assign|invite/i })).toHaveLength(0);
+    expect(screen.queryAllByRole("link", { name: /share|assign|invite/i })).toHaveLength(0);
+  });
+
   it("[AC-039] advises not to enter sensitive operational information", () => {
     renderScreen();
     expect(screen.getAllByText("What to keep out of tasks").length).toBeGreaterThan(0);
