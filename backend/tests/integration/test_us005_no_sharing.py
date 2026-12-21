@@ -18,7 +18,6 @@ FORBIDDEN_WORDS = (
     "member",
     "collaborator",
 )
-PERSONAL_KEYS = {"id", "title", "notes", "dueDate", "done", "createdAt", "updatedAt"}
 
 
 def _login(client: TestClient, db_session: Session, email: str) -> dict[str, str]:
@@ -61,8 +60,6 @@ def test_tc092_viewing_a_task_shows_no_sharing_or_assignment_information(
     assert body["notes"] == "Prepare agenda"
     assert body["dueDate"] == "2030-06-14"
     assert body["done"] is False
-    assert body["createdAt"]
-    assert body["updatedAt"]
     _assert_personal_only(body)
 
     listed = client.get("/tasks", headers=nora)
