@@ -95,6 +95,36 @@ describe("Tasks", () => {
     expect(await screen.findByText("Could not load your tasks. Try again.")).toBeTruthy();
   });
 
+  it("[AC-027] [AC-028] [AC-029] each filter requests that status and shows the result", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockImplementation(
+      async (path: string, opts?: { params?: { query?: { status?: string } } }) => {
+        if (path !== "/tasks") return { data: { email: "a@b.co" }, response: { status: 200 } };
+        const s = opts?.params?.query?.status;
+        const data = TASKS.filter((t) => s === "all" || (s === "done" ? t.done : !t.done));
+        return { data, response: { status: 200 } };
+      },
+    );
+    renderScreen();
+    const user = userEvent.setup();
+    expect(await screen.findByText("Renew car insurance")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Not done/ }));
+    await waitFor(() => expect(screen.queryByText("Order printer toner")).toBeNull());
+    expect(screen.getByText("Renew car insurance")).toBeTruthy();
+    expect(get).toHaveBeenCalledWith("/tasks", {
+      params: { query: { status: "open", order: "asc" } },
+    });
+    await user.click(screen.getByRole("button", { name: /^Done/ }));
+    await waitFor(() => expect(screen.queryByText("Renew car insurance")).toBeNull());
+    expect(screen.getByText("Order printer toner")).toBeTruthy();
+    expect(get).toHaveBeenCalledWith("/tasks", {
+      params: { query: { status: "done", order: "asc" } },
+    });
+    await user.click(screen.getByRole("button", { name: /^All/ }));
+    expect(await screen.findByText("Renew car insurance")).toBeTruthy();
+    expect(screen.getByText("Order printer toner")).toBeTruthy();
+  });
+
   it("[AC-021] [AC-022] marking done sends PATCH", async () => {
     window.localStorage.setItem("session_token", "good");
     mockGets(TASKS);
@@ -154,11 +184,15 @@ describe("Tasks", () => {
     renderScreen();
     const user = userEvent.setup();
     await screen.findByText("Early");
-    expect(get).toHaveBeenCalledWith("/tasks", { params: { query: { order: "asc" } } });
+    expect(get).toHaveBeenCalledWith("/tasks", {
+      params: { query: { status: "all", order: "asc" } },
+    });
     await user.click(screen.getByRole("button", { name: /Not done/ }));
     await user.selectOptions(screen.getByLabelText("Sort by due date"), "desc");
     await waitFor(() =>
-      expect(get).toHaveBeenCalledWith("/tasks", { params: { query: { order: "desc" } } }),
+      expect(get).toHaveBeenCalledWith("/tasks", {
+        params: { query: { status: "open", order: "desc" } },
+      }),
     );
     await waitFor(() => {
       const titles = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");

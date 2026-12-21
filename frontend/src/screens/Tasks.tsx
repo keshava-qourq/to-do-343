@@ -50,7 +50,7 @@ function TaskList({ onLogout }) {
   React.useEffect(() => {
     let live = true;
     api
-      .GET("/tasks", { params: { query: { order: dir } } })
+      .GET("/tasks", { params: { query: { status: filter, order: dir } } })
       .then(({ data, error }) => {
         if (!live) return;
         if (error || !data) setLoadError(true);
@@ -68,7 +68,7 @@ function TaskList({ onLogout }) {
     return () => {
       live = false;
     };
-  }, [dir]);
+  }, [filter, dir]);
   React.useEffect(() => {
     if (pending && cancelRef.current) cancelRef.current.focus();
   }, [pending]);
