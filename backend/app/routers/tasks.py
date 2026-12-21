@@ -1,9 +1,9 @@
 """Task routes."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -71,13 +71,15 @@ def create_task(
 def list_tasks(
     session: Annotated[Session, Depends(get_db)],
     user: Annotated[User, Depends(current_user)],
+    status_filter: Annotated[Literal["all", "open", "done"], Query(alias="status")] = "all",
+    order: Annotated[Literal["asc", "desc"], Query()] = "asc",
 ) -> list[TaskRead]:
-    """List the signed-in user's own tasks, oldest due date first, undated last."""
-    tasks = session.scalars(
-        select(Task)
-        .where(Task.user_id == user.id)
-        .order_by(Task.due_date.is_(None), Task.due_date, Task.title)
-    ).all()
+    """List the signed-in user's own tasks by due date, undated last."""
+    query = select(Task).where(Task.user_id == user.id)
+    if status_filter != "all":
+        query = query.where(Task.done.is_(status_filter == "done"))
+    due = Task.due_date.desc() if order == "desc" else Task.due_date.asc()
+    tasks = session.scalars(query.order_by(Task.due_date.is_(None), due, Task.title)).all()
     return [_read(task) for task in tasks]
 
 

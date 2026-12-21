@@ -23,6 +23,15 @@ describe("TaskEditor", () => {
     patch.mockReset();
   });
 
+  it("[AC-014] shows the sensitive information notice", () => {
+    renderScreen();
+    expect(
+      screen.getAllByText(
+        /not enter sensitive operational, grid or customer consumption information/i,
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
   it("[AC-018] saves a changed title and shows it in the list", async () => {
     patch.mockResolvedValue({
       data: {

@@ -10,66 +10,9 @@ import { useNavigate } from "@/lib/navigate";
 
 const { Plus, Check, X, Calendar, Trash, Edit, Filter, ArrowRight, AlertCircle } = Icons;
 
-const TODAY = "2026-12-18";
-const USER_EMAIL = "marit.holm@example.com";
-const START_TASKS = [
-  {
-    id: "t-1042",
-    title: "Renew car insurance",
-    notes: "Compare the two quotes before Monday. Policy ends 31 December.",
-    due_date: "2026-12-21",
-    is_done: false,
-  },
-  {
-    id: "t-1038",
-    title: "Book dentist appointment",
-    notes: "Ask for a Thursday morning slot.",
-    due_date: "2026-12-11",
-    is_done: false,
-  },
-  {
-    id: "t-1045",
-    title: "Send invoice 114 to Lindqvist & Co",
-    notes: "",
-    due_date: "2026-12-18",
-    is_done: false,
-  },
-  {
-    id: "t-1040",
-    title: "Buy train tickets for Christmas",
-    notes: "Gothenburg, 23 December, window seat.",
-    due_date: "2026-12-20",
-    is_done: true,
-  },
-  {
-    id: "t-1047",
-    title: "Order printer toner",
-    notes: "Black cartridge, model on the side of the printer.",
-    due_date: "",
-    is_done: false,
-  },
-  {
-    id: "t-1036",
-    title: "Back up laptop photos",
-    notes: "",
-    due_date: "2027-01-05",
-    is_done: false,
-  },
-  {
-    id: "t-1033",
-    title: "Return library books",
-    notes: "Three books, drop box by the station.",
-    due_date: "2026-12-15",
-    is_done: true,
-  },
-  {
-    id: "t-1049",
-    title: "Draft January budget",
-    notes: "Start from the November spreadsheet.",
-    due_date: "2026-12-30",
-    is_done: false,
-  },
-];
+const pad = (n) => String(n).padStart(2, "0");
+const NOW = new Date();
+const TODAY = NOW.getFullYear() + "-" + pad(NOW.getMonth() + 1) + "-" + pad(NOW.getDate());
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const toDate = (s) => {
@@ -92,8 +35,9 @@ const relText = (s) => {
 function TaskList({ onLogout }) {
   const navigate = useNavigate();
   const { Plus, Edit, Trash, Check, AlertCircle, Calendar, X, ArrowRight } = Icons;
-  const [tasks, setTasks] = React.useState(START_TASKS);
+  const [tasks, setTasks] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState(false);
   const [filter, setFilter] = React.useState("all");
   const [dir, setDir] = React.useState("asc");
   const [pending, setPending] = React.useState(null);
@@ -104,9 +48,27 @@ function TaskList({ onLogout }) {
   const headingRef = React.useRef(null);
 
   React.useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 600);
-    return () => clearTimeout(t);
-  }, []);
+    let live = true;
+    api
+      .GET("/tasks", { params: { query: { status: filter, order: dir } } })
+      .then(({ data, error }) => {
+        if (!live) return;
+        if (error || !data) setLoadError(true);
+        else {
+          setLoadError(false);
+          setTasks(data.map((t) => ({ ...t, is_done: t.done, due_date: t.due_date || "" })));
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!live) return;
+        setLoadError(true);
+        setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [filter, dir]);
   React.useEffect(() => {
     if (pending && cancelRef.current) cancelRef.current.focus();
   }, [pending]);
@@ -120,12 +82,7 @@ function TaskList({ onLogout }) {
   const filtered = tasks.filter(
     (t) => filter === "all" || (filter === "done" ? t.is_done : !t.is_done),
   );
-  const sign = dir === "asc" ? 1 : -1;
-  const dated = filtered
-    .filter((t) => t.due_date)
-    .sort((a, b) => sign * (a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : 0));
-  const undated = filtered.filter((t) => !t.due_date);
-  const shown = dated.concat(undated);
+  const shown = filtered;
 
   const toggle = async (t) => {
     const next = !t.is_done;
@@ -251,7 +208,7 @@ function TaskList({ onLogout }) {
         style={{ borderBottom: border, paddingBottom: 24 }}
       >
         <div>
-          <p style={{ ...label, ...mono, color: brand.neutralColor }}>Friday 18 December 2026</p>
+          <p style={{ ...label, ...mono, color: brand.neutralColor }}>{fmtDate(TODAY)}</p>
           <h1
             style={{
               fontFamily: brand.fontHeading,
@@ -266,9 +223,6 @@ function TaskList({ onLogout }) {
           </h1>
         </div>
         <div className="flex flex-col items-start gap-3 sm:items-end">
-          <p style={{ color: brand.neutralColor, fontSize: 13, wordBreak: "break-all" }}>
-            Signed in as {USER_EMAIL}
-          </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="bs-btn" onClick={onLogout}>
               Log out
@@ -442,6 +396,10 @@ function TaskList({ onLogout }) {
                     </div>
                   </div>
                 ))}
+              </div>
+            ) : loadError ? (
+              <div style={{ padding: 48 }} role="alert">
+                <p>Could not load your tasks. Try again.</p>
               </div>
             ) : tasks.length === 0 ? (
               <div style={{ padding: 48 }}>

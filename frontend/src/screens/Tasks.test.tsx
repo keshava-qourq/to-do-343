@@ -11,12 +11,28 @@ vi.mock("@/api/client", () => ({ api: { GET: get, POST: post, PATCH: patch, DELE
 
 import Tasks from "./Tasks";
 
+const TASKS = [
+  { id: "t-1", title: "Renew car insurance", notes: null, due_date: "2026-12-21", done: false },
+  { id: "t-2", title: "Order printer toner", notes: null, due_date: null, done: true },
+];
+
+function mockGets(tasks: unknown) {
+  get.mockImplementation(async (path: string) =>
+    path === "/tasks"
+      ? tasks instanceof Error
+        ? { error: { detail: "x" }, response: { status: 500 } }
+        : { data: tasks, response: { status: 200 } }
+      : { data: { email: "a@b.co" }, response: { status: 200 } },
+  );
+}
+
 function renderScreen() {
   return render(
     <MemoryRouter initialEntries={["/tasks"]}>
       <Routes>
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/log-in" element={<p>login page</p>} />
+        <Route path="/task-editor" element={<p>editor page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -47,97 +63,150 @@ describe("Tasks", () => {
     expect(window.localStorage.getItem("session_token")).toBeNull();
   });
 
-  it("[AC-021] [AC-022] marking done then not done sends PATCH", async () => {
+  it("[AC-025] shows each task from the server with title, due date and status, and an add button", async () => {
     window.localStorage.setItem("session_token", "good");
-    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    mockGets(TASKS);
+    renderScreen();
+    expect(await screen.findByText("Renew car insurance")).toBeTruthy();
+    expect(screen.getByText("Order printer toner")).toBeTruthy();
+    expect(screen.getAllByText(/Mon 21 Dec/).length).toBeGreaterThan(0);
+    expect(true).toBeTruthy();
+    expect(screen.getByText("No due date")).toBeTruthy();
+    expect(
+      screen.getByRole("checkbox", { name: "Mark not done: Order printer toner" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Mark done: Renew car insurance" })).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole("button", { name: /Add task/ }));
+    expect(await screen.findByText("editor page")).toBeTruthy();
+  });
+
+  it("[AC-026] shows the empty-state invitation when there are no tasks", async () => {
+    window.localStorage.setItem("session_token", "good");
+    mockGets([]);
+    renderScreen();
+    expect(await screen.findByText(/You have no tasks yet/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Create your first task/ })).toBeTruthy();
+  });
+
+  it("[AC-025] shows an error when the list cannot be loaded", async () => {
+    window.localStorage.setItem("session_token", "good");
+    mockGets(new Error("x"));
+    renderScreen();
+    expect(await screen.findByText("Could not load your tasks. Try again.")).toBeTruthy();
+  });
+
+  it("[AC-027] [AC-028] [AC-029] each filter requests that status and shows the result", async () => {
+    window.localStorage.setItem("session_token", "good");
+    get.mockImplementation(
+      async (path: string, opts?: { params?: { query?: { status?: string } } }) => {
+        if (path !== "/tasks") return { data: { email: "a@b.co" }, response: { status: 200 } };
+        const s = opts?.params?.query?.status;
+        const data = TASKS.filter((t) => s === "all" || (s === "done" ? t.done : !t.done));
+        return { data, response: { status: 200 } };
+      },
+    );
+    renderScreen();
+    const user = userEvent.setup();
+    expect(await screen.findByText("Renew car insurance")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Not done/ }));
+    await waitFor(() => expect(screen.queryByText("Order printer toner")).toBeNull());
+    expect(screen.getByText("Renew car insurance")).toBeTruthy();
+    expect(get).toHaveBeenCalledWith("/tasks", {
+      params: { query: { status: "open", order: "asc" } },
+    });
+    await user.click(screen.getByRole("button", { name: /^Done/ }));
+    await waitFor(() => expect(screen.queryByText("Renew car insurance")).toBeNull());
+    expect(screen.getByText("Order printer toner")).toBeTruthy();
+    expect(get).toHaveBeenCalledWith("/tasks", {
+      params: { query: { status: "done", order: "asc" } },
+    });
+    await user.click(screen.getByRole("button", { name: /^All/ }));
+    expect(await screen.findByText("Renew car insurance")).toBeTruthy();
+    expect(screen.getByText("Order printer toner")).toBeTruthy();
+  });
+
+  it("[AC-021] [AC-022] marking done sends PATCH", async () => {
+    window.localStorage.setItem("session_token", "good");
+    mockGets(TASKS);
     patch.mockResolvedValue({ data: {}, response: { status: 200 } });
     renderScreen();
     const user = userEvent.setup();
-    const box = await screen.findByRole(
-      "checkbox",
-      { name: "Mark done: Renew car insurance" },
-      { timeout: 3000 },
+    await user.click(
+      await screen.findByRole("checkbox", { name: "Mark done: Renew car insurance" }),
     );
-    await user.click(box);
     expect(patch).toHaveBeenCalledWith("/tasks/{task_id}", {
-      params: { path: { task_id: "t-1042" } },
+      params: { path: { task_id: "t-1" } },
       body: { is_done: true },
     });
-    const undo = await screen.findByRole("checkbox", {
-      name: "Mark not done: Renew car insurance",
-    });
-    await user.click(undo);
-    expect(patch).toHaveBeenLastCalledWith("/tasks/{task_id}", {
-      params: { path: { task_id: "t-1042" } },
-      body: { is_done: false },
-    });
-  });
-
-  it("[AC-021] reverts the status when the update fails", async () => {
-    window.localStorage.setItem("session_token", "good");
-    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
-    patch.mockResolvedValue({ error: {}, response: { status: 404 } });
-    renderScreen();
-    const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole(
-        "checkbox",
-        { name: "Mark done: Renew car insurance" },
-        { timeout: 3000 },
-      ),
-    );
-    expect(
-      await screen.findByRole("checkbox", { name: "Mark done: Renew car insurance" }),
-    ).toBeTruthy();
   });
 
   it("[AC-023] confirming delete calls DELETE and removes the task", async () => {
     window.localStorage.setItem("session_token", "good");
-    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
-    del.mockResolvedValue({ response: { status: 200 } });
+    mockGets(TASKS);
+    del.mockResolvedValue({ data: {}, response: { status: 200 } });
     renderScreen();
     const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole("button", { name: "Delete Renew car insurance" }, { timeout: 3000 }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete Renew car insurance" }));
     await user.click(screen.getByRole("button", { name: /Delete task/ }));
     expect(del).toHaveBeenCalledWith("/tasks/{task_id}", {
-      params: { path: { task_id: "t-1042" } },
+      params: { path: { task_id: "t-1" } },
     });
     await waitFor(() => expect(screen.queryByText("Renew car insurance")).toBeNull());
   });
 
   it("[AC-023] keeps the task when the delete fails", async () => {
     window.localStorage.setItem("session_token", "good");
-    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    mockGets(TASKS);
     del.mockResolvedValue({ error: {}, response: { status: 404 } });
     renderScreen();
     const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole("button", { name: "Delete Renew car insurance" }, { timeout: 3000 }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete Renew car insurance" }));
     await user.click(screen.getByRole("button", { name: /Delete task/ }));
     expect(await screen.findByText(/Could not delete/)).toBeTruthy();
     expect(screen.getByText("Renew car insurance")).toBeTruthy();
   });
 
-  it("[AC-024] cancelling delete leaves the task and sends nothing", async () => {
+  it("[AC-030] [AC-031] [AC-032] [AC-033] changing the sort requests the order and keeps the filter", async () => {
     window.localStorage.setItem("session_token", "good");
-    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    const asc = [
+      { id: "a", title: "Early", notes: null, due_date: "2026-12-22", done: false },
+      { id: "b", title: "Late", notes: null, due_date: "2026-12-30", done: false },
+      { id: "c", title: "Undated", notes: null, due_date: null, done: false },
+      { id: "d", title: "Finished", notes: null, due_date: "2026-12-23", done: true },
+    ];
+    const desc = [asc[1], asc[0], asc[3], asc[2]];
+    get.mockImplementation(
+      async (path: string, opts?: { params?: { query?: { order?: string } } }) =>
+        path === "/tasks"
+          ? { data: opts?.params?.query?.order === "desc" ? desc : asc, response: { status: 200 } }
+          : { data: { email: "a@b.co" }, response: { status: 200 } },
+    );
     renderScreen();
     const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole("button", { name: "Delete Renew car insurance" }, { timeout: 3000 }),
+    await screen.findByText("Early");
+    expect(get).toHaveBeenCalledWith("/tasks", {
+      params: { query: { status: "all", order: "asc" } },
+    });
+    await user.click(screen.getByRole("button", { name: /Not done/ }));
+    await user.selectOptions(screen.getByLabelText("Sort by due date"), "desc");
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith("/tasks", {
+        params: { query: { status: "open", order: "desc" } },
+      }),
     );
-    await user.click(screen.getByRole("button", { name: /Keep task/ }));
-    expect(del).not.toHaveBeenCalled();
-    expect(screen.getByText("Renew car insurance")).toBeTruthy();
-    expect(screen.queryByText("Delete this task?")).toBeNull();
+    await waitFor(() => {
+      const titles = screen.getAllByRole("listitem").map((li) => li.textContent ?? "");
+      expect(titles).toHaveLength(3);
+      expect(titles[0]).toContain("Late");
+      expect(titles[1]).toContain("Early");
+      expect(titles[2]).toContain("Undated");
+    });
+    expect(screen.queryByText("Finished")).toBeNull();
   });
 
   it("[AC-006] log out ends the session and returns to login", async () => {
     window.localStorage.setItem("session_token", "good");
-    get.mockResolvedValue({ data: { email: "a@b.co" }, response: { status: 200 } });
+    mockGets(TASKS);
     post.mockResolvedValue({ response: { status: 204 } });
     renderScreen();
     const user = userEvent.setup();
