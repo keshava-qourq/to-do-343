@@ -5,13 +5,11 @@
 <!-- sdlc:auto:start endpoints -->
 | Method | Path | Handler | Source | Summary |
 |---|---|---|---|---|
-| POST | /auth/login | login | `backend/app/auth.py:159` | — |
-| POST | /auth/login | login | `backend/app/routers/auth.py:42` | Log in with email and password. Every failure returns the same generic 401. |
-| POST | /auth/logout | logout | `backend/app/routers/auth.py:65` | — |
-| GET | /auth/me | me | `backend/app/auth.py:169` | — |
-| GET | /auth/me | me | `backend/app/routers/auth.py:85` | Return the signed-in user. |
-| POST | /auth/signup | signup | `backend/app/routers/auth.py:104` | Create an account and start a session. |
-| GET | /health | health | `backend/app/main.py:110` | Liveness probe, and the only route here that is not a stub. |
+| POST | /auth/login | login | `backend/app/routers/auth.py:46` | Log in with email and password. Every failure returns the same generic 401. |
+| POST | /auth/logout | logout | `backend/app/routers/auth.py:66` | — |
+| GET | /auth/me | me | `backend/app/routers/auth.py:86` | Return the signed-in user. |
+| POST | /auth/signup | signup | `backend/app/routers/auth.py:105` | Create an account and start a session. |
+| GET | /health | health | `backend/app/main.py:128` | Liveness probe. |
 | GET | /tasks | list_tasks | `backend/app/routers/tasks.py:61` | — |
 | POST | /tasks | create_task | `backend/app/routers/tasks.py:25` | — |
 | DELETE | /tasks/{task_id} | delete_task | `backend/app/routers/tasks.py:144` | — |
@@ -24,5 +22,5 @@ _Code matches the designed API._
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `8e0beb7`
+Generated from commit `1c0a4ce`
 <!-- sdlc:auto:end source -->
